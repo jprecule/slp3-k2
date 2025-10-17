@@ -1,0 +1,523 @@
+{
+  "project": {
+    "name": "Sistema de Blog",
+    "version": "1.0.0",
+    "description": "Sistema completo de blog con usuarios, posts y comentarios",
+    "base_url": "/api/v1"
+  },
+  "endpoints": [
+    {
+      "entity": "User",
+      "resource": "users",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/users",
+          "description": "Listar todos los usuarios",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "is_active",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por usuarios activos"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "UserListResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["admin"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/users/{user_id}",
+          "description": "Obtener un usuario específico",
+          "parameters": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["admin"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/users",
+          "description": "Crear un nuevo usuario",
+          "parameters": [],
+          "request_body": {
+            "schema": "UserCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["admin"]
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/users/{user_id}",
+          "description": "Actualizar un usuario",
+          "parameters": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": {
+            "schema": "UserUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["admin"]
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/users/{user_id}",
+          "description": "Eliminar un usuario",
+          "parameters": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Post",
+      "resource": "posts",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/posts",
+          "description": "Listar todos los posts",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por estado del post"
+            },
+            {
+              "name": "author_id",
+              "type": "uuid",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por autor"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "PostListResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/posts/{post_id}",
+          "description": "Obtener un post específico",
+          "parameters": [
+            {
+              "name": "post_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del post"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "PostResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/posts/slug/{slug}",
+          "description": "Obtener un post por slug",
+          "parameters": [
+            {
+              "name": "slug",
+              "type": "string",
+              "required": true,
+              "description": "Slug del post"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "PostResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/posts",
+          "description": "Crear un nuevo post",
+          "parameters": [],
+          "request_body": {
+            "schema": "PostCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "PostResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/posts/{post_id}",
+          "description": "Actualizar un post",
+          "parameters": [
+            {
+              "name": "post_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del post"
+            }
+          ],
+          "request_body": {
+            "schema": "PostUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "PostResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/posts/{post_id}",
+          "description": "Eliminar un post",
+          "parameters": [
+            {
+              "name": "post_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del post"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Comment",
+      "resource": "comments",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/comments",
+          "description": "Listar todos los comentarios",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "post_id",
+              "type": "uuid",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por post"
+            },
+            {
+              "name": "is_approved",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por comentarios aprobados"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "CommentListResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/comments/{comment_id}",
+          "description": "Obtener un comentario específico",
+          "parameters": [
+            {
+              "name": "comment_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del comentario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "CommentResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/comments",
+          "description": "Crear un nuevo comentario",
+          "parameters": [],
+          "request_body": {
+            "schema": "CommentCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "CommentResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/comments/{comment_id}",
+          "description": "Actualizar un comentario",
+          "parameters": [
+            {
+              "name": "comment_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del comentario"
+            }
+          ],
+          "request_body": {
+            "schema": "CommentUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "CommentResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/comments/{comment_id}",
+          "description": "Eliminar un comentario",
+          "parameters": [
+            {
+              "name": "comment_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del comentario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Auth",
+      "resource": "auth",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "description": "Iniciar sesión",
+          "parameters": [],
+          "request_body": {
+            "schema": "LoginRequest",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "LoginResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/register",
+          "description": "Registrar nuevo usuario",
+          "parameters": [],
+          "request_body": {
+            "schema": "UserCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "description": "Obtener información del usuario actual",
+          "parameters": [],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "description": "Cerrar sesión",
+          "parameters": [],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "description": "Renovar token de acceso",
+          "parameters": [],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "LoginResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        }
+      ]
+    }
+  ]
+}

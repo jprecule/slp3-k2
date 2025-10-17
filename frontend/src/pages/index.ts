@@ -1,0 +1,19 @@
+// Páginas generadas automáticamente
+export { CompanyPage } from './CompanyPage';
+export { UserPage } from './UserPage';
+export { RolePage } from './RolePage';
+export { CampaignPage } from './CampaignPage';
+export { LandingPage } from './LandingPage';
+export { AssetPage } from './AssetPage';
+export { LandingAssetPage } from './LandingAssetPage';
+export { LandingFieldPage } from './LandingFieldPage';
+export { LeadPage } from './LeadPage';
+export { LeadEventPage } from './LeadEventPage';
+export { ConsentPage } from './ConsentPage';
+export { CaptchaLogPage } from './CaptchaLogPage';
+export { EmailTemplatePage } from './EmailTemplatePage';
+export { EmailQueuePage } from './EmailQueuePage';
+export { EmailSendPage } from './EmailSendPage';
+export { ExportJobPage } from './ExportJobPage';
+export { MetricsDailyPage } from './MetricsDailyPage';
+export { AuditLogPage } from './AuditLogPage';

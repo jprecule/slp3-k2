@@ -1,0 +1,3611 @@
+{
+  "project": {
+    "name": "SLP3 - Sistema de Landing Pages",
+    "version": "2.0.0",
+    "description": "Sistema SaaS multiempresa para creaci\u00f3n, gesti\u00f3n y publicaci\u00f3n de landing pages optimizadas para captura de leads",
+    "author": "Rio Ancho SpA",
+    "database": {
+      "type": "postgresql",
+      "host": "localhost",
+      "port": 5432,
+      "name": "slp3_k2",
+      "user": "slp3_user",
+      "password": "slp3_password"
+    },
+    "backend": {
+      "framework": "fastapi",
+      "port": 8000,
+      "language": "python"
+    },
+    "frontend": {
+      "framework": "react",
+      "port": 3000,
+      "language": "typescript"
+    }
+  },
+  "entities": [
+    {
+      "name": "Company",
+      "table_name": "companies",
+      "description": "Empresas del sistema multiempresa",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico de la empresa"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {
+            "min_length": 1,
+            "max_length": 255
+          },
+          "description": "Nombre de la empresa"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Slug \u00fanico para URLs"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "active",
+          "validation": {
+            "choices": [
+              "active",
+              "inactive",
+              "suspended"
+            ]
+          },
+          "description": "Estado de la empresa"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si la empresa est\u00e1 activa"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "one-to-many",
+          "target_entity": "User",
+          "foreign_key": "company_id",
+          "back_populates": "company",
+          "description": "Usuarios de la empresa"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "Campaign",
+          "foreign_key": "company_id",
+          "back_populates": "company",
+          "description": "Campa\u00f1as de la empresa"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_companies_slug",
+          "fields": [
+            "slug"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_companies_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "User",
+      "table_name": "users",
+      "description": "Usuarios con autenticaci\u00f3n y RBAC por empresa (1 usuario = 1 empresa + 1 rol)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico del usuario"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa a la que pertenece"
+        },
+        {
+          "name": "role_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del rol del usuario"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "default": null,
+          "max_length": 255,
+          "validation": {
+            "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+          },
+          "description": "Email del usuario"
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "min_length": 1,
+            "max_length": 100
+          },
+          "description": "Nombre del usuario"
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "min_length": 1,
+            "max_length": 100
+          },
+          "description": "Apellido del usuario"
+        },
+        {
+          "name": "password_hash",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Hash de la contrase\u00f1a (opcional para SSO)"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el usuario est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "users",
+          "description": "Empresa del usuario"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Role",
+          "foreign_key": "role_id",
+          "back_populates": "users",
+          "description": "Rol del usuario"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_email",
+          "fields": [
+            "email"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_users_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_users_role_id",
+          "fields": [
+            "role_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_users_is_active",
+          "fields": [
+            "is_active"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_users_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_users_role_id",
+          "type": "foreign_key",
+          "condition": "role_id REFERENCES roles(id)"
+        }
+      ]
+    },
+    {
+      "name": "Role",
+      "table_name": "roles",
+      "description": "Roles del sistema RBAC",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico del rol"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "choices": [
+              "sys_admin",
+              "company_admin",
+              "campaign_manager",
+              "data_viewer",
+              "designer",
+              "lead_follower"
+            ]
+          },
+          "description": "Slug del rol (\u00fanico por empresa)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "min_length": 1,
+            "max_length": 100
+          },
+          "description": "Nombre del rol"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {
+            "max_length": 500
+          },
+          "description": "Descripci\u00f3n del rol"
+        },
+        {
+          "name": "permissions",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Permisos del rol en formato JSON"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el rol est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "roles",
+          "description": "Empresa propietaria del rol"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "User",
+          "foreign_key": "role_id",
+          "back_populates": "role",
+          "description": "Usuarios con este rol"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_roles_slug",
+          "fields": [
+            "slug"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_roles_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_roles_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "uq_role_company_slug",
+          "type": "unique",
+          "condition": "(company_id, slug)"
+        }
+      ]
+    },
+    {
+      "name": "Campaign",
+      "table_name": "campaigns",
+      "description": "Campa\u00f1as de marketing",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico de la campa\u00f1a"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {
+            "min_length": 1,
+            "max_length": 255
+          },
+          "description": "Nombre de la campa\u00f1a"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Slug \u00fanico para URLs"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "draft",
+          "validation": {
+            "choices": [
+              "draft",
+              "active",
+              "paused",
+              "archived"
+            ]
+          },
+          "description": "Estado de la campa\u00f1a"
+        },
+        {
+          "name": "starts_on",
+          "type": "date",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de inicio de la campa\u00f1a"
+        },
+        {
+          "name": "ends_on",
+          "type": "date",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de fin de la campa\u00f1a"
+        },
+        {
+          "name": "metadata",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Metadatos adicionales de la campa\u00f1a"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si la campa\u00f1a est\u00e1 activa"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "campaigns",
+          "description": "Empresa propietaria de la campa\u00f1a"
+        },
+        {
+          "type": "many-to-many",
+          "target_entity": "Landing",
+          "foreign_key": "campaign_id",
+          "through": "CampaignLanding",
+          "description": "Landing pages de la campa\u00f1a (relaci\u00f3n muchos-a-muchos)"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_campaigns_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_campaigns_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_campaigns_company_slug",
+          "fields": [
+            "company_id",
+            "slug"
+          ],
+          "unique": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_campaigns_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        }
+      ]
+    },
+    {
+      "name": "Landing",
+      "table_name": "landings",
+      "description": "Landing pages con estructura r\u00edgida (cada nueva versi\u00f3n es una nueva landing)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico de la landing"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {
+            "min_length": 1,
+            "max_length": 255
+          },
+          "description": "Nombre interno de la landing"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Slug \u00fanico para URLs"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "draft",
+          "validation": {
+            "choices": [
+              "draft",
+              "published",
+              "deprecated"
+            ]
+          },
+          "description": "Estado de la landing"
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Dominio personalizado (opcional)"
+        },
+        {
+          "name": "route_path",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "/",
+          "max_length": 255,
+          "validation": {},
+          "description": "Ruta de la landing"
+        },
+        {
+          "name": "page_title",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "T\u00edtulo de la p\u00e1gina (HTML <title>)"
+        },
+        {
+          "name": "meta_description",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Meta descripci\u00f3n para SEO"
+        },
+        {
+          "name": "meta_keywords",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Meta keywords para SEO"
+        },
+        {
+          "name": "og_title",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "T\u00edtulo para Open Graph (Facebook, LinkedIn)"
+        },
+        {
+          "name": "og_description",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Descripci\u00f3n para Open Graph"
+        },
+        {
+          "name": "og_image_url",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URL de imagen para Open Graph (RRSS)"
+        },
+        {
+          "name": "og_image_width",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Ancho de imagen OG en p\u00edxeles"
+        },
+        {
+          "name": "og_image_height",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Alto de imagen OG en p\u00edxeles"
+        },
+        {
+          "name": "twitter_card",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": "summary_large_image",
+          "validation": {
+            "choices": [
+              "summary",
+              "summary_large_image",
+              "app",
+              "player"
+            ]
+          },
+          "description": "Tipo de Twitter Card"
+        },
+        {
+          "name": "twitter_site",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Handle de Twitter del sitio (@usuario)"
+        },
+        {
+          "name": "twitter_creator",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Handle de Twitter del creador (@usuario)"
+        },
+        {
+          "name": "favicon_url",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URL del favicon"
+        },
+        {
+          "name": "apple_touch_icon_url",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URL del icono para Apple Touch"
+        },
+        {
+          "name": "structure",
+          "type": "json",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Estructura r\u00edgida del layout (posiciones de assets)"
+        },
+        {
+          "name": "content",
+          "type": "json",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Contenido de textos (H1, CTA, etc.)"
+        },
+        {
+          "name": "generated_html",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "HTML plano generado autom\u00e1ticamente"
+        },
+        {
+          "name": "unique_code",
+          "type": "string",
+          "required": false,
+          "unique": true,
+          "default": null,
+          "max_length": 50,
+          "validation": {},
+          "description": "C\u00f3digo \u00fanico para URL p\u00fablica"
+        },
+        {
+          "name": "public_url",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URL p\u00fablica para RRSS"
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Estado de publicaci\u00f3n"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si la landing est\u00e1 activa"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "landings",
+          "description": "Empresa propietaria de la landing"
+        },
+        {
+          "type": "many-to-many",
+          "target_entity": "Campaign",
+          "foreign_key": "landing_id",
+          "through": "CampaignLanding",
+          "description": "Campa\u00f1as que usan esta landing (relaci\u00f3n muchos-a-muchos)"
+        },
+        {
+          "type": "many-to-many",
+          "target_entity": "Asset",
+          "foreign_key": "landing_id",
+          "through": "LandingAsset",
+          "description": "Assets de la landing"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "LandingField",
+          "foreign_key": "landing_id",
+          "back_populates": "landing",
+          "description": "Campos de la landing"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "Lead",
+          "foreign_key": "landing_id",
+          "back_populates": "landing",
+          "description": "Leads capturados en esta landing"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_landings_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_landings_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_landings_unique_code",
+          "fields": [
+            "unique_code"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_landings_domain_route",
+          "fields": [
+            "domain",
+            "route_path"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_landings_company_slug",
+          "fields": [
+            "company_id",
+            "slug"
+          ],
+          "unique": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_landings_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "uq_landing_company_slug",
+          "type": "unique",
+          "condition": "(company_id, slug)"
+        }
+      ]
+    },
+    {
+      "name": "CampaignLanding",
+      "table_name": "campaign_landings",
+      "description": "Tabla intermedia para relaci\u00f3n muchos-a-muchos entre Campaign y Landing",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "campaign_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la campa\u00f1a"
+        },
+        {
+          "name": "landing_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la landing"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Campaign",
+          "foreign_key": "campaign_id",
+          "back_populates": "campaign_landings",
+          "description": "Campa\u00f1a asociada"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Landing",
+          "foreign_key": "landing_id",
+          "back_populates": "campaign_landings",
+          "description": "Landing asociada"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_campaign_landings_campaign_id",
+          "fields": [
+            "campaign_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_campaign_landings_landing_id",
+          "fields": [
+            "landing_id"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_campaign_landings_campaign_id",
+          "type": "foreign_key",
+          "condition": "campaign_id REFERENCES campaigns(id)"
+        },
+        {
+          "name": "fk_campaign_landings_landing_id",
+          "type": "foreign_key",
+          "condition": "landing_id REFERENCES landings(id)"
+        },
+        {
+          "name": "uq_campaign_landing",
+          "type": "unique",
+          "condition": "(campaign_id, landing_id)"
+        }
+      ]
+    },
+    {
+      "name": "Asset",
+      "table_name": "assets",
+      "description": "Im\u00e1genes y archivos (banners, ebooks, logos OG)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico del asset"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "asset_type",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "choices": [
+              "banner",
+              "ebook",
+              "og_logo",
+              "favicon",
+              "misc"
+            ]
+          },
+          "description": "Tipo de asset"
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Nombre del archivo"
+        },
+        {
+          "name": "content_type",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Tipo de contenido MIME"
+        },
+        {
+          "name": "storage_uri",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URI de almacenamiento (S3/minio o ruta)"
+        },
+        {
+          "name": "checksum",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 64,
+          "validation": {},
+          "description": "Checksum del archivo"
+        },
+        {
+          "name": "width",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Ancho en p\u00edxeles (si es imagen)"
+        },
+        {
+          "name": "height",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Alto en p\u00edxeles (si es imagen)"
+        },
+        {
+          "name": "file_size",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Tama\u00f1o del archivo en bytes"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el asset est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "assets",
+          "description": "Empresa propietaria del asset"
+        },
+        {
+          "type": "many-to-many",
+          "target_entity": "Landing",
+          "foreign_key": "asset_id",
+          "through": "LandingAsset",
+          "description": "Landings que usan este asset"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_assets_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_assets_asset_type",
+          "fields": [
+            "asset_type"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_assets_content_type",
+          "fields": [
+            "content_type"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_assets_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        }
+      ]
+    },
+    {
+      "name": "LandingAsset",
+      "table_name": "landing_assets",
+      "description": "Relaci\u00f3n entre Landing y Assets (N:N)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "landing_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la landing"
+        },
+        {
+          "name": "asset_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del asset"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": false,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "Posici\u00f3n en el layout"
+        },
+        {
+          "name": "usage_type",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "choices": [
+              "banner",
+              "logo",
+              "background",
+              "icon",
+              "attachment"
+            ]
+          },
+          "description": "Tipo de uso del asset"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Landing",
+          "foreign_key": "landing_id",
+          "back_populates": "landing_assets",
+          "description": "Landing asociada"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Asset",
+          "foreign_key": "asset_id",
+          "back_populates": "landing_assets",
+          "description": "Asset asociado"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_landing_assets_landing_id",
+          "fields": [
+            "landing_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_landing_assets_asset_id",
+          "fields": [
+            "asset_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_landing_assets_usage_type",
+          "fields": [
+            "usage_type"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_landing_assets_landing_id",
+          "type": "foreign_key",
+          "condition": "landing_id REFERENCES landings(id)"
+        },
+        {
+          "name": "fk_landing_assets_asset_id",
+          "type": "foreign_key",
+          "condition": "asset_id REFERENCES assets(id)"
+        },
+        {
+          "name": "unique_landing_asset",
+          "type": "unique",
+          "condition": "(landing_id, asset_id)"
+        }
+      ]
+    },
+    {
+      "name": "LandingField",
+      "table_name": "landing_fields",
+      "description": "Campos espec\u00edficos por landing (no por campa\u00f1a)",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "landing_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la landing"
+        },
+        {
+          "name": "field_name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Nombre del campo"
+        },
+        {
+          "name": "field_type",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "choices": [
+              "text",
+              "textarea",
+              "email",
+              "phone",
+              "select",
+              "checkbox",
+              "date",
+              "number",
+              "hidden"
+            ]
+          },
+          "description": "Tipo de campo"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Etiqueta del campo"
+        },
+        {
+          "name": "is_required",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Campo obligatorio"
+        },
+        {
+          "name": "default_value",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "Valor por defecto"
+        },
+        {
+          "name": "help_text",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Texto de ayuda"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "Posici\u00f3n en el formulario"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el registro est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Landing",
+          "foreign_key": "landing_id",
+          "back_populates": "landing_fields",
+          "description": "Landing asociada"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_landing_fields_landing_id",
+          "fields": [
+            "landing_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_landing_fields_position",
+          "fields": [
+            "position"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_landing_fields_landing_id",
+          "type": "foreign_key",
+          "condition": "landing_id REFERENCES landings(id)"
+        }
+      ]
+    },
+    {
+      "name": "Lead",
+      "table_name": "leads",
+      "description": "Leads capturados de formularios con estructura flexible para cualquier campo",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico del lead"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "landing_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la landing donde se captur\u00f3 el lead"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {
+            "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+          },
+          "description": "Email del lead (campo base obligatorio)"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "new",
+          "validation": {
+            "choices": [
+              "new",
+              "emailed",
+              "bounced",
+              "invalid",
+              "delivered",
+              "opted_out"
+            ]
+          },
+          "description": "Estado del lead"
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Nombre (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Apellido (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 20,
+          "validation": {},
+          "description": "Tel\u00e9fono (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "company_name",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Nombre de empresa (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "job_title",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Cargo (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "industry",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Industria (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Pa\u00eds (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Ciudad (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "website",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Sitio web (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "budget",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {},
+          "description": "Presupuesto (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Mensaje/comentarios (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "newsletter_opt_in",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Opt-in newsletter (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "marketing_opt_in",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Opt-in marketing (si est\u00e1 en el formulario)"
+        },
+        {
+          "name": "privacy_policy_accepted",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Aceptaci\u00f3n de pol\u00edtica de privacidad"
+        },
+        {
+          "name": "terms_accepted",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Aceptaci\u00f3n de t\u00e9rminos y condiciones"
+        },
+        {
+          "name": "custom_fields",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Campos personalizados adicionales en formato JSON"
+        },
+        {
+          "name": "ip_address",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 45,
+          "validation": {},
+          "description": "Direcci\u00f3n IP del visitante"
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "User agent del navegador"
+        },
+        {
+          "name": "utm_source",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "UTM source"
+        },
+        {
+          "name": "utm_medium",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "UTM medium"
+        },
+        {
+          "name": "utm_campaign",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "UTM campaign"
+        },
+        {
+          "name": "utm_term",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "UTM term"
+        },
+        {
+          "name": "utm_content",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "UTM content"
+        },
+        {
+          "name": "referrer_url",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URL de referencia"
+        },
+        {
+          "name": "landing_page_url",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URL de la landing page donde se captur\u00f3"
+        },
+        {
+          "name": "device_type",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "choices": [
+              "desktop",
+              "mobile",
+              "tablet"
+            ]
+          },
+          "description": "Tipo de dispositivo"
+        },
+        {
+          "name": "browser",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Navegador utilizado"
+        },
+        {
+          "name": "operating_system",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Sistema operativo"
+        },
+        {
+          "name": "submitted_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha y hora de env\u00edo del formulario"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el registro est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n del registro"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "leads",
+          "description": "Empresa propietaria del lead"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Landing",
+          "foreign_key": "landing_id",
+          "back_populates": "leads",
+          "description": "Landing donde se captur\u00f3 el lead"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "LeadEvent",
+          "foreign_key": "lead_id",
+          "back_populates": "lead",
+          "description": "Eventos del lead"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "Consent",
+          "foreign_key": "lead_id",
+          "back_populates": "lead",
+          "description": "Consentimientos del lead"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_leads_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_leads_landing_id",
+          "fields": [
+            "landing_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_leads_email",
+          "fields": [
+            "email"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_leads_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_leads_submitted_at",
+          "fields": [
+            "submitted_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_leads_company_landing_submitted",
+          "fields": [
+            "company_id",
+            "landing_id",
+            "submitted_at"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_leads_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_leads_landing_id",
+          "type": "foreign_key",
+          "condition": "landing_id REFERENCES landings(id)"
+        }
+      ]
+    },
+    {
+      "name": "LeadEvent",
+      "table_name": "lead_events",
+      "description": "Eventos y cambios de estado de leads",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del lead"
+        },
+        {
+          "name": "event_type",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Tipo de evento"
+        },
+        {
+          "name": "data",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Datos adicionales del evento"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "lead_events",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Lead",
+          "foreign_key": "lead_id",
+          "back_populates": "lead_events",
+          "description": "Lead asociado"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_lead_events_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_lead_events_lead_id",
+          "fields": [
+            "lead_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_lead_events_event_type",
+          "fields": [
+            "event_type"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_lead_events_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_lead_events_lead_id",
+          "type": "foreign_key",
+          "condition": "lead_id REFERENCES leads(id)"
+        }
+      ]
+    },
+    {
+      "name": "Consent",
+      "table_name": "consents",
+      "description": "Consentimientos expl\u00edcitos de usuarios",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del lead (opcional)"
+        },
+        {
+          "name": "consent_type",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "choices": [
+              "privacy_policy",
+              "marketing_opt_in",
+              "terms"
+            ]
+          },
+          "description": "Tipo de consentimiento"
+        },
+        {
+          "name": "granted",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Consentimiento otorgado"
+        },
+        {
+          "name": "granted_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de otorgamiento"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Fuente del consentimiento"
+        },
+        {
+          "name": "evidence",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Evidencia del consentimiento"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "consents",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Lead",
+          "foreign_key": "lead_id",
+          "back_populates": "consents",
+          "description": "Lead asociado"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_consents_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_consents_lead_id",
+          "fields": [
+            "lead_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_consents_consent_type",
+          "fields": [
+            "consent_type"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_consents_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_consents_lead_id",
+          "type": "foreign_key",
+          "condition": "lead_id REFERENCES leads(id)"
+        }
+      ]
+    },
+    {
+      "name": "CaptchaLog",
+      "table_name": "captcha_logs",
+      "description": "Registro de verificaci\u00f3n captcha invisible",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "landing_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la landing"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del lead (opcional)"
+        },
+        {
+          "name": "provider",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 50,
+          "validation": {},
+          "description": "Proveedor de captcha"
+        },
+        {
+          "name": "score",
+          "type": "decimal",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Puntuaci\u00f3n del captcha"
+        },
+        {
+          "name": "token_hash",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Hash del token"
+        },
+        {
+          "name": "verified_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de verificaci\u00f3n"
+        },
+        {
+          "name": "ip_address",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 45,
+          "validation": {},
+          "description": "Direcci\u00f3n IP"
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "User agent"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "captcha_logs",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Landing",
+          "foreign_key": "landing_id",
+          "back_populates": "captcha_logs",
+          "description": "Landing asociada"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Lead",
+          "foreign_key": "lead_id",
+          "back_populates": "captcha_logs",
+          "description": "Lead asociado"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_captcha_logs_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_captcha_logs_landing_id",
+          "fields": [
+            "landing_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_captcha_logs_lead_id",
+          "fields": [
+            "lead_id"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_captcha_logs_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_captcha_logs_landing_id",
+          "type": "foreign_key",
+          "condition": "landing_id REFERENCES landings(id)"
+        },
+        {
+          "name": "fk_captcha_logs_lead_id",
+          "type": "foreign_key",
+          "condition": "lead_id REFERENCES leads(id)"
+        }
+      ]
+    },
+    {
+      "name": "EmailTemplate",
+      "table_name": "email_templates",
+      "description": "Plantillas de email",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Nombre de la plantilla"
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Asunto del email"
+        },
+        {
+          "name": "body_html",
+          "type": "text",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Cuerpo HTML del email"
+        },
+        {
+          "name": "body_text",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Cuerpo texto plano del email"
+        },
+        {
+          "name": "attachments",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Adjuntos de la plantilla"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el registro est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de \u00faltima actualizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "email_templates",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "EmailQueue",
+          "foreign_key": "template_id",
+          "back_populates": "email_template",
+          "description": "Cola de emails con esta plantilla"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_email_templates_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_email_templates_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        }
+      ]
+    },
+    {
+      "name": "EmailQueue",
+      "table_name": "email_queue",
+      "description": "Cola de env\u00edo de emails",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del lead destinatario"
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la plantilla de email"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "queued",
+          "validation": {
+            "choices": [
+              "queued",
+              "sent",
+              "bounced",
+              "opened",
+              "clicked",
+              "failed"
+            ]
+          },
+          "description": "Estado del email"
+        },
+        {
+          "name": "provider_msg_id",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "ID del mensaje del proveedor"
+        },
+        {
+          "name": "attempts",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "N\u00famero de intentos de env\u00edo"
+        },
+        {
+          "name": "last_attempt_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "\u00daltimo intento de env\u00edo"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el registro est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "email_queue",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Lead",
+          "foreign_key": "lead_id",
+          "back_populates": "email_queue",
+          "description": "Lead destinatario"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "EmailTemplate",
+          "foreign_key": "template_id",
+          "back_populates": "email_queue",
+          "description": "Plantilla de email"
+        },
+        {
+          "type": "one-to-one",
+          "target_entity": "EmailSend",
+          "foreign_key": "email_queue_id",
+          "back_populates": "email_queue",
+          "description": "Registro de env\u00edo"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_email_queue_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_email_queue_lead_id",
+          "fields": [
+            "lead_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_email_queue_template_id",
+          "fields": [
+            "template_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_email_queue_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_email_queue_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_email_queue_lead_id",
+          "type": "foreign_key",
+          "condition": "lead_id REFERENCES leads(id)"
+        },
+        {
+          "name": "fk_email_queue_template_id",
+          "type": "foreign_key",
+          "condition": "template_id REFERENCES email_templates(id)"
+        }
+      ]
+    },
+    {
+      "name": "EmailSend",
+      "table_name": "email_sends",
+      "description": "Registro de emails enviados y sus resultados",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "email_queue_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la cola de email"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del lead destinatario"
+        },
+        {
+          "name": "template_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la plantilla de email"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "sent",
+          "validation": {
+            "choices": [
+              "sent",
+              "bounced",
+              "opened",
+              "clicked",
+              "failed"
+            ]
+          },
+          "description": "Estado del env\u00edo"
+        },
+        {
+          "name": "provider_msg_id",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "ID del mensaje del proveedor"
+        },
+        {
+          "name": "sent_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de env\u00edo"
+        },
+        {
+          "name": "bounced_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de bounce"
+        },
+        {
+          "name": "opened_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de apertura"
+        },
+        {
+          "name": "clicked_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de click"
+        },
+        {
+          "name": "error_message",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Mensaje de error"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el registro est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "email_sends",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "EmailQueue",
+          "foreign_key": "email_queue_id",
+          "back_populates": "email_send",
+          "description": "Cola de email asociada"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Lead",
+          "foreign_key": "lead_id",
+          "back_populates": "email_sends",
+          "description": "Lead destinatario"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "EmailTemplate",
+          "foreign_key": "template_id",
+          "back_populates": "email_sends",
+          "description": "Plantilla de email"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_email_sends_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_email_sends_email_queue_id",
+          "fields": [
+            "email_queue_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_email_sends_lead_id",
+          "fields": [
+            "lead_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_email_sends_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_email_sends_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_email_sends_email_queue_id",
+          "type": "foreign_key",
+          "condition": "email_queue_id REFERENCES email_queue(id)"
+        },
+        {
+          "name": "fk_email_sends_lead_id",
+          "type": "foreign_key",
+          "condition": "lead_id REFERENCES leads(id)"
+        },
+        {
+          "name": "fk_email_sends_template_id",
+          "type": "foreign_key",
+          "condition": "template_id REFERENCES email_templates(id)"
+        }
+      ]
+    },
+    {
+      "name": "ExportJob",
+      "table_name": "export_jobs",
+      "description": "Trabajos de exportaci\u00f3n CSV",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "queued",
+          "validation": {
+            "choices": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "description": "Estado del trabajo"
+        },
+        {
+          "name": "filters",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Filtros aplicados"
+        },
+        {
+          "name": "file_uri",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 500,
+          "validation": {},
+          "description": "URI del archivo generado"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del usuario que cre\u00f3 el trabajo"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el registro est\u00e1 activo"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        },
+        {
+          "name": "finished_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de finalizaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "export_jobs",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "User",
+          "foreign_key": "created_by",
+          "back_populates": "export_jobs",
+          "description": "Usuario que cre\u00f3 el trabajo"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_export_jobs_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_export_jobs_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_export_jobs_created_by",
+          "fields": [
+            "created_by"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_export_jobs_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_export_jobs_created_by",
+          "type": "foreign_key",
+          "condition": "created_by REFERENCES users(id)"
+        }
+      ]
+    },
+    {
+      "name": "MetricsDaily",
+      "table_name": "metrics_daily",
+      "description": "M\u00e9tricas agregadas diarias",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "landing_id",
+          "type": "uuid",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la landing (opcional)"
+        },
+        {
+          "name": "date",
+          "type": "date",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de las m\u00e9tricas"
+        },
+        {
+          "name": "views",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "N\u00famero de vistas"
+        },
+        {
+          "name": "form_views",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "N\u00famero de vistas del formulario"
+        },
+        {
+          "name": "submissions",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "N\u00famero de env\u00edos"
+        },
+        {
+          "name": "emails_sent",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "N\u00famero de emails enviados"
+        },
+        {
+          "name": "bounces",
+          "type": "integer",
+          "required": true,
+          "unique": false,
+          "default": 0,
+          "validation": {},
+          "description": "N\u00famero de bounces"
+        },
+        {
+          "name": "conversion_rate",
+          "type": "decimal",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Tasa de conversi\u00f3n"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "metrics_daily",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Landing",
+          "foreign_key": "landing_id",
+          "back_populates": "metrics_daily",
+          "description": "Landing asociada"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_metrics_daily_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_metrics_daily_landing_id",
+          "fields": [
+            "landing_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_metrics_daily_date",
+          "fields": [
+            "date"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_metrics_daily_company_date",
+          "fields": [
+            "company_id",
+            "date"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_metrics_daily_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_metrics_daily_landing_id",
+          "type": "foreign_key",
+          "condition": "landing_id REFERENCES landings(id)"
+        }
+      ]
+    },
+    {
+      "name": "AuditLog",
+      "table_name": "audit_logs",
+      "description": "Log de auditor\u00eda de cambios",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador \u00fanico"
+        },
+        {
+          "name": "company_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la empresa propietaria"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del usuario que realiz\u00f3 la acci\u00f3n"
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Acci\u00f3n realizada"
+        },
+        {
+          "name": "entity",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {},
+          "description": "Entidad afectada"
+        },
+        {
+          "name": "entity_id",
+          "type": "uuid",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID de la entidad afectada"
+        },
+        {
+          "name": "diff",
+          "type": "json",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Diferencias en los datos"
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "max_length": 45,
+          "validation": {},
+          "description": "Direcci\u00f3n IP"
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "User agent"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creaci\u00f3n"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "Company",
+          "foreign_key": "company_id",
+          "back_populates": "audit_logs",
+          "description": "Empresa propietaria"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "User",
+          "foreign_key": "actor_user_id",
+          "back_populates": "audit_logs",
+          "description": "Usuario que realiz\u00f3 la acci\u00f3n"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_audit_logs_company_id",
+          "fields": [
+            "company_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_audit_logs_actor_user_id",
+          "fields": [
+            "actor_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_audit_logs_action",
+          "fields": [
+            "action"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_audit_logs_entity",
+          "fields": [
+            "entity"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_audit_logs_created_at",
+          "fields": [
+            "created_at"
+          ],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_audit_logs_company_id",
+          "type": "foreign_key",
+          "condition": "company_id REFERENCES companies(id)"
+        },
+        {
+          "name": "fk_audit_logs_actor_user_id",
+          "type": "foreign_key",
+          "condition": "actor_user_id REFERENCES users(id)"
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": "RoleKey",
+      "values": [
+        "sys_admin",
+        "company_admin",
+        "campaign_manager",
+        "data_viewer",
+        "designer",
+        "lead_follower"
+      ]
+    },
+    {
+      "name": "CompanyStatus",
+      "values": [
+        "active",
+        "inactive",
+        "suspended"
+      ]
+    },
+    {
+      "name": "CampaignStatus",
+      "values": [
+        "draft",
+        "active",
+        "paused",
+        "archived"
+      ]
+    },
+    {
+      "name": "LandingStatus",
+      "values": [
+        "draft",
+        "published",
+        "deprecated"
+      ]
+    },
+    {
+      "name": "LeadStatus",
+      "values": [
+        "new",
+        "emailed",
+        "bounced",
+        "invalid",
+        "delivered",
+        "opted_out"
+      ]
+    },
+    {
+      "name": "EmailStatus",
+      "values": [
+        "queued",
+        "sent",
+        "bounced",
+        "opened",
+        "clicked",
+        "failed"
+      ]
+    },
+    {
+      "name": "FieldType",
+      "values": [
+        "text",
+        "textarea",
+        "email",
+        "phone",
+        "select",
+        "checkbox",
+        "date",
+        "number",
+        "hidden"
+      ]
+    },
+    {
+      "name": "ConsentType",
+      "values": [
+        "privacy_policy",
+        "marketing_opt_in",
+        "terms"
+      ]
+    },
+    {
+      "name": "AssetType",
+      "values": [
+        "banner",
+        "ebook",
+        "og_logo",
+        "favicon",
+        "misc"
+      ]
+    },
+    {
+      "name": "ExportStatus",
+      "values": [
+        "queued",
+        "running",
+        "done",
+        "failed"
+      ]
+    },
+    {
+      "name": "UsageType",
+      "values": [
+        "banner",
+        "logo",
+        "background",
+        "icon",
+        "attachment"
+      ]
+    },
+    {
+      "name": "TwitterCardType",
+      "values": [
+        "summary",
+        "summary_large_image",
+        "app",
+        "player"
+      ]
+    },
+    {
+      "name": "DeviceType",
+      "values": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ]
+    }
+  ]
+}

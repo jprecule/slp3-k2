@@ -1,0 +1,852 @@
+{
+  "project": {
+    "name": "SLP3 - Sistema de Landing Pages",
+    "description": "Sistema SaaS multiempresa para creación, gestión y publicación de landing pages optimizadas para captura de leads",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "secondary_color": "#6B7280",
+      "success_color": "#10B981",
+      "warning_color": "#F59E0B",
+      "error_color": "#EF4444",
+      "background_color": "#FFFFFF",
+      "text_color": "#111827",
+      "border_color": "#E5E7EB"
+    },
+    "routes": [
+      {
+        "path": "/",
+        "component": "DashboardPage",
+        "title": "Dashboard",
+        "description": "Panel principal del sistema",
+        "requires_auth": true,
+        "roles": []
+      },
+      {
+        "path": "/companies",
+        "component": "CompaniesPage",
+        "title": "Empresas",
+        "description": "Gestión de empresas",
+        "requires_auth": true,
+        "roles": ["sys_admin", "company_admin"]
+      },
+      {
+        "path": "/users",
+        "component": "UsersPage",
+        "title": "Usuarios",
+        "description": "Gestión de usuarios",
+        "requires_auth": true,
+        "roles": ["sys_admin", "company_admin"]
+      },
+      {
+        "path": "/roles",
+        "component": "RolesPage",
+        "title": "Roles",
+        "description": "Gestión de roles",
+        "requires_auth": true,
+        "roles": ["sys_admin", "company_admin"]
+      },
+      {
+        "path": "/campaigns",
+        "component": "CampaignsPage",
+        "title": "Campañas",
+        "description": "Gestión de campañas",
+        "requires_auth": true,
+        "roles": ["campaign_manager", "company_admin"]
+      },
+      {
+        "path": "/campaigns/:id/landing",
+        "component": "LandingPage",
+        "title": "Landing Page",
+        "description": "Editor de landing page",
+        "requires_auth": true,
+        "roles": ["designer", "campaign_manager", "company_admin"]
+      },
+      {
+        "path": "/leads",
+        "component": "LeadsPage",
+        "title": "Leads",
+        "description": "Gestión de leads capturados",
+        "requires_auth": true,
+        "roles": ["lead_follower", "data_viewer", "company_admin"]
+      },
+      {
+        "path": "/login",
+        "component": "LoginPage",
+        "title": "Iniciar Sesión",
+        "description": "Página de login",
+        "requires_auth": false,
+        "roles": []
+      }
+    ]
+  },
+  "pages": [
+    {
+      "name": "DashboardPage",
+      "route": "/",
+      "title": "Dashboard",
+      "description": "Panel principal del sistema",
+      "entity": "Company",
+      "type": "dashboard",
+      "requires_auth": true,
+      "roles": [],
+      "components": [
+        {
+          "type": "card",
+          "entity_fields": [],
+          "actions": [],
+          "validations": [],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 1,
+            "show_total": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CompaniesPage",
+      "route": "/companies",
+      "title": "Empresas",
+      "description": "Gestión de empresas",
+      "entity": "Company",
+      "type": "list",
+      "requires_auth": true,
+      "roles": ["sys_admin", "company_admin"],
+      "components": [
+        {
+          "type": "table",
+          "entity_fields": ["name", "slug", "status", "created_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/companies/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "edit",
+              "type": "edit",
+              "endpoint": "/companies/{id}/edit",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["sys_admin", "company_admin"]
+            },
+            {
+              "name": "delete",
+              "type": "delete",
+              "endpoint": "/api/v1/companies/{id}",
+              "method": "DELETE",
+              "requires_confirmation": true,
+              "roles": ["sys_admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [
+            {
+              "field": "status",
+              "type": "select",
+              "label": "Estado",
+              "options": [
+                {"value": "active", "label": "Activa"},
+                {"value": "inactive", "label": "Inactiva"},
+                {"value": "suspended", "label": "Suspendida"}
+              ]
+            }
+          ],
+          "pagination": {
+            "enabled": true,
+            "page_size": 10,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "UsersPage",
+      "route": "/users",
+      "title": "Usuarios",
+      "description": "Gestión de usuarios",
+      "entity": "User",
+      "type": "list",
+      "requires_auth": true,
+      "roles": ["sys_admin", "company_admin"],
+      "components": [
+        {
+          "type": "table",
+          "entity_fields": ["name", "email", "is_active", "created_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/users/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "edit",
+              "type": "edit",
+              "endpoint": "/users/{id}/edit",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["sys_admin", "company_admin"]
+            },
+            {
+              "name": "delete",
+              "type": "delete",
+              "endpoint": "/api/v1/users/companies/{company_id}/users/{id}",
+              "method": "DELETE",
+              "requires_confirmation": true,
+              "roles": ["sys_admin", "company_admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [
+            {
+              "field": "is_active",
+              "type": "select",
+              "label": "Estado",
+              "options": [
+                {"value": "true", "label": "Activo"},
+                {"value": "false", "label": "Inactivo"}
+              ]
+            },
+            {
+              "field": "company",
+              "type": "text",
+              "label": "Empresa"
+            }
+          ],
+          "pagination": {
+            "enabled": true,
+            "page_size": 10,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "RolesPage",
+      "route": "/roles",
+      "title": "Roles",
+      "description": "Gestión de roles",
+      "entity": "Role",
+      "type": "list",
+      "requires_auth": true,
+      "roles": ["sys_admin", "company_admin"],
+      "components": [
+        {
+          "type": "table",
+          "entity_fields": ["key", "name", "description", "created_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/roles/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "edit",
+              "type": "edit",
+              "endpoint": "/roles/{id}/edit",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["sys_admin", "company_admin"]
+            },
+            {
+              "name": "delete",
+              "type": "delete",
+              "endpoint": "/api/v1/roles/{id}",
+              "method": "DELETE",
+              "requires_confirmation": true,
+              "roles": ["sys_admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [],
+          "pagination": {
+            "enabled": true,
+            "page_size": 10,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CampaignsPage",
+      "route": "/campaigns",
+      "title": "Campañas",
+      "description": "Gestión de campañas",
+      "entity": "Campaign",
+      "type": "list",
+      "requires_auth": true,
+      "roles": ["campaign_manager", "company_admin"],
+      "components": [
+        {
+          "type": "table",
+          "entity_fields": ["name", "slug", "status", "starts_on", "ends_on", "created_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/campaigns/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "edit",
+              "type": "edit",
+              "endpoint": "/campaigns/{id}/edit",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["campaign_manager", "company_admin"]
+            },
+            {
+              "name": "landing",
+              "type": "custom",
+              "endpoint": "/campaigns/{id}/landing",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["designer", "campaign_manager", "company_admin"]
+            },
+            {
+              "name": "delete",
+              "type": "delete",
+              "endpoint": "/api/v1/campaigns/{id}",
+              "method": "DELETE",
+              "requires_confirmation": true,
+              "roles": ["company_admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [
+            {
+              "field": "status",
+              "type": "select",
+              "label": "Estado",
+              "options": [
+                {"value": "draft", "label": "Borrador"},
+                {"value": "active", "label": "Activa"},
+                {"value": "paused", "label": "Pausada"},
+                {"value": "archived", "label": "Archivada"}
+              ]
+            },
+            {
+              "field": "starts_on",
+              "type": "date",
+              "label": "Fecha de inicio"
+            },
+            {
+              "field": "ends_on",
+              "type": "date",
+              "label": "Fecha de fin"
+            }
+          ],
+          "pagination": {
+            "enabled": true,
+            "page_size": 10,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "LeadsPage",
+      "route": "/leads",
+      "title": "Leads",
+      "description": "Gestión de leads capturados",
+      "entity": "Lead",
+      "type": "list",
+      "requires_auth": true,
+      "roles": ["lead_follower", "data_viewer", "company_admin"],
+      "components": [
+        {
+          "type": "table",
+          "entity_fields": ["email", "status", "submitted_at", "created_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/leads/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "export",
+              "type": "custom",
+              "endpoint": "/api/v1/leads/export",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": ["data_viewer", "company_admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [
+            {
+              "field": "status",
+              "type": "select",
+              "label": "Estado",
+              "options": [
+                {"value": "new", "label": "Nuevo"},
+                {"value": "emailed", "label": "Email enviado"},
+                {"value": "bounced", "label": "Rebotado"},
+                {"value": "invalid", "label": "Inválido"},
+                {"value": "delivered", "label": "Entregado"},
+                {"value": "opted_out", "label": "Opt-out"}
+              ]
+            },
+            {
+              "field": "campaign",
+              "type": "text",
+              "label": "Campaña"
+            },
+            {
+              "field": "submitted_at",
+              "type": "date",
+              "label": "Fecha de envío"
+            }
+          ],
+          "pagination": {
+            "enabled": true,
+            "page_size": 20,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "LoginPage",
+      "route": "/login",
+      "title": "Iniciar Sesión",
+      "description": "Página de login",
+      "entity": "User",
+      "type": "form",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "form",
+          "entity_fields": ["email"],
+          "actions": [
+            {
+              "name": "submit",
+              "type": "custom",
+              "endpoint": "/api/v1/auth/login",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [
+            {
+              "field": "email",
+              "type": "required",
+              "value": "required",
+              "message": "El email es requerido"
+            },
+            {
+              "field": "email",
+              "type": "email",
+              "value": "required",
+              "message": "El email debe tener un formato válido"
+            },
+            {
+              "field": "password",
+              "type": "required",
+              "value": "required",
+              "message": "La contraseña es requerida"
+            },
+            {
+              "field": "password",
+              "type": "min_length",
+              "value": "6",
+              "message": "La contraseña debe tener al menos 6 caracteres"
+            }
+          ],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 1,
+            "show_total": false
+          }
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "type": "button",
+      "props": [
+        {
+          "name": "variant",
+          "type": "string",
+          "required": false,
+          "default": "primary",
+          "description": "Estilo del botón"
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "default": "medium",
+          "description": "Tamaño del botón"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Si el botón está deshabilitado"
+        }
+      ],
+      "events": [
+        {
+          "name": "onClick",
+          "description": "Se ejecuta cuando se hace clic en el botón",
+          "payload": {}
+        }
+      ],
+      "validation": []
+    },
+    {
+      "name": "Input",
+      "type": "input",
+      "props": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": false,
+          "default": "text",
+          "description": "Tipo de input"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "text",
+          "description": "Texto placeholder"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Si el campo es requerido"
+        }
+      ],
+      "events": [
+        {
+          "name": "onChange",
+          "description": "Se ejecuta cuando cambia el valor",
+          "payload": {"value": "string"}
+        }
+      ],
+      "validation": [
+        {
+          "type": "required",
+          "value": "required",
+          "message": "Este campo es requerido"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "CompanyCreateForm",
+      "entity": "Company",
+      "type": "create",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Nombre",
+          "placeholder": "Ingresa el nombre de la empresa",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "El nombre es requerido"
+            },
+            {
+              "type": "min_length",
+              "value": "1",
+              "message": "El nombre debe tener al menos 1 carácter"
+            },
+            {
+              "type": "max_length",
+              "value": "255",
+              "message": "El nombre no puede tener más de 255 caracteres"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "label": "Slug",
+          "placeholder": "empresa-slug",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "El slug es requerido"
+            },
+            {
+              "type": "pattern",
+              "value": "^[a-z0-9-]+$",
+              "message": "El slug solo puede contener letras minúsculas, números y guiones"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "label": "Estado",
+          "placeholder": "Selecciona el estado",
+          "required": true,
+          "default": "active",
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "El estado es requerido"
+            }
+          ],
+          "options": [
+            {"value": "active", "label": "Activa"},
+            {"value": "inactive", "label": "Inactiva"},
+            {"value": "suspended", "label": "Suspendida"}
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "name": "submit",
+          "type": "submit",
+          "endpoint": "/api/v1/companies",
+          "method": "POST",
+          "success_message": "Empresa creada exitosamente",
+          "error_message": "Error al crear la empresa"
+        },
+        {
+          "name": "cancel",
+          "type": "cancel",
+          "action": "navigate_back",
+          "target": "/companies"
+        }
+      ]
+    },
+    {
+      "name": "UserCreateForm",
+      "entity": "User",
+      "type": "create",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Nombre",
+          "placeholder": "Ingresa el nombre completo",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "El nombre es requerido"
+            },
+            {
+              "type": "min_length",
+              "value": "1",
+              "message": "El nombre debe tener al menos 1 carácter"
+            },
+            {
+              "type": "max_length",
+              "value": "255",
+              "message": "El nombre no puede tener más de 255 caracteres"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "label": "Email",
+          "placeholder": "usuario@empresa.com",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "El email es requerido"
+            },
+            {
+              "type": "email",
+              "value": "required",
+              "message": "El email debe tener un formato válido"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "password",
+          "type": "password",
+          "label": "Contraseña",
+          "placeholder": "Ingresa la contraseña",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "La contraseña es requerida"
+            },
+            {
+              "type": "min_length",
+              "value": "8",
+              "message": "La contraseña debe tener al menos 8 caracteres"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "company_id",
+          "type": "select",
+          "label": "Empresa",
+          "placeholder": "Selecciona la empresa",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "required",
+              "message": "La empresa es requerida"
+            }
+          ],
+          "options": []
+        }
+      ],
+      "actions": [
+        {
+          "name": "submit",
+          "type": "submit",
+          "endpoint": "/api/v1/users/companies/{company_id}/users",
+          "method": "POST",
+          "success_message": "Usuario creado exitosamente",
+          "error_message": "Error al crear el usuario"
+        },
+        {
+          "name": "cancel",
+          "type": "cancel",
+          "action": "navigate_back",
+          "target": "/companies"
+        }
+      ]
+    }
+  ],
+  "navigation": {
+    "main_menu": [
+      {
+        "label": "Dashboard",
+        "icon": "home",
+        "route": "/",
+        "roles": [],
+        "children": []
+      },
+      {
+        "label": "Empresas",
+        "icon": "building",
+        "route": "/companies",
+        "roles": ["sys_admin", "company_admin"],
+        "children": []
+      },
+      {
+        "label": "Usuarios",
+        "icon": "users",
+        "route": "/users",
+        "roles": ["sys_admin", "company_admin"],
+        "children": []
+      },
+      {
+        "label": "Roles",
+        "icon": "shield",
+        "route": "/roles",
+        "roles": ["sys_admin", "company_admin"],
+        "children": []
+      },
+      {
+        "label": "Campañas",
+        "icon": "target",
+        "route": "/campaigns",
+        "roles": ["campaign_manager", "company_admin"],
+        "children": []
+      },
+      {
+        "label": "Leads",
+        "icon": "user-plus",
+        "route": "/leads",
+        "roles": ["lead_follower", "data_viewer", "company_admin"],
+        "children": []
+      }
+    ],
+    "user_menu": [
+      {
+        "label": "Perfil",
+        "icon": "user",
+        "action": "navigate",
+        "target": "/profile",
+        "roles": []
+      },
+      {
+        "label": "Configuración",
+        "icon": "settings",
+        "action": "navigate",
+        "target": "/settings",
+        "roles": []
+      },
+      {
+        "label": "Cerrar Sesión",
+        "icon": "log-out",
+        "action": "logout",
+          "target": "/dashboard",
+        "roles": []
+      }
+    ]
+  },
+  "layout": {
+    "header": {
+      "show_logo": true,
+      "logo_url": "/logo.png",
+      "show_navigation": true,
+      "show_user_menu": true
+    },
+    "sidebar": {
+      "collapsible": true,
+      "default_collapsed": false,
+      "show_navigation": true
+    },
+    "footer": {
+      "show_copyright": true,
+      "copyright_text": "© 2025 SLP3 - Sistema de Landing Pages. Todos los derechos reservados.",
+      "show_links": true,
+      "links": [
+        {"label": "Acerca de", "url": "/about"},
+        {"label": "Contacto", "url": "/contact"},
+        {"label": "Política de Privacidad", "url": "/privacy"}
+      ]
+    }
+  }
+}

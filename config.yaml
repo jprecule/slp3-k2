@@ -1,0 +1,30 @@
+project:
+  name: SLP3-K2
+  version: 2.0.0
+  description: Sistema SaaS multiempresa para creación, gestión y publicación de landing pages
+  
+backend:
+  host: 0.0.0.0
+  port: 8000
+  framework: fastapi
+  
+frontend:
+  host: 0.0.0.0
+  port: 3000
+  framework: react
+  
+database:
+  name: slp3_k2
+  host: localhost
+  port: 5432
+  user: slp3_user
+  password: slp3_password
+  
+environments:
+  development:
+    debug: true
+    hot_reload: true
+  production:
+    debug: false
+    hot_reload: false
+

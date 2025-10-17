@@ -1,0 +1,783 @@
+{
+  "project": {
+    "name": "SLP3 - Sistema de Landing Pages",
+    "version": "1.0.0",
+    "description": "Sistema SaaS multiempresa para creación, gestión y publicación de landing pages optimizadas para captura de leads",
+    "base_url": "/api/v1"
+  },
+  "endpoints": [
+    {
+      "entity": "Company",
+      "resource": "companies",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/companies",
+          "description": "Listar todas las empresas",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por estado de la empresa"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "CompanyListResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/companies/{company_id}",
+          "description": "Obtener una empresa específica",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "CompanyResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/companies",
+          "description": "Crear una nueva empresa",
+          "parameters": [],
+          "request_body": {
+            "schema": "CompanyCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "CompanyResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin"]
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/companies/{company_id}",
+          "description": "Actualizar una empresa",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            }
+          ],
+          "request_body": {
+            "schema": "CompanyUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "CompanyResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/companies/{company_id}",
+          "description": "Eliminar una empresa",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "User",
+      "resource": "users",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/users/companies/{company_id}/users",
+          "description": "Listar usuarios de una empresa",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            },
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "is_active",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por usuarios activos"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "UserListResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/users/companies/{company_id}/users/{user_id}",
+          "description": "Obtener un usuario específico",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/users/companies/{company_id}/users",
+          "description": "Crear un nuevo usuario",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            }
+          ],
+          "request_body": {
+            "schema": "UserCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/users/companies/{company_id}/users/{user_id}",
+          "description": "Actualizar un usuario",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": {
+            "schema": "UserUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/users/companies/{company_id}/users/{user_id}",
+          "description": "Eliminar un usuario",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/users/companies/{company_id}/users/{user_id}/activate",
+          "description": "Activar un usuario",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/users/companies/{company_id}/users/{user_id}/deactivate",
+          "description": "Desactivar un usuario",
+          "parameters": [
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la empresa"
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del usuario"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Role",
+      "resource": "roles",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/roles",
+          "description": "Listar todos los roles",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "RoleListResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/roles/{role_id}",
+          "description": "Obtener un rol específico",
+          "parameters": [
+            {
+              "name": "role_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del rol"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "RoleResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin", "company_admin"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/roles",
+          "description": "Crear un nuevo rol",
+          "parameters": [],
+          "request_body": {
+            "schema": "RoleCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "RoleResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin"]
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/roles/{role_id}",
+          "description": "Actualizar un rol",
+          "parameters": [
+            {
+              "name": "role_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del rol"
+            }
+          ],
+          "request_body": {
+            "schema": "RoleUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "RoleResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin"]
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/roles/{role_id}",
+          "description": "Eliminar un rol",
+          "parameters": [
+            {
+              "name": "role_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del rol"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["sys_admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Campaign",
+      "resource": "campaigns",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/campaigns",
+          "description": "Listar todas las campañas",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por estado de la campaña"
+            },
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por empresa"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "CampaignListResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["campaign_manager", "company_admin"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/campaigns/{campaign_id}",
+          "description": "Obtener una campaña específica",
+          "parameters": [
+            {
+              "name": "campaign_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la campaña"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "CampaignResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["campaign_manager", "company_admin"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/campaigns",
+          "description": "Crear una nueva campaña",
+          "parameters": [],
+          "request_body": {
+            "schema": "CampaignCreate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "CampaignResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["campaign_manager", "company_admin"]
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/campaigns/{campaign_id}",
+          "description": "Actualizar una campaña",
+          "parameters": [
+            {
+              "name": "campaign_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la campaña"
+            }
+          ],
+          "request_body": {
+            "schema": "CampaignUpdate",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "CampaignResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["campaign_manager", "company_admin"]
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/campaigns/{campaign_id}",
+          "description": "Eliminar una campaña",
+          "parameters": [
+            {
+              "name": "campaign_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID de la campaña"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["company_admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Lead",
+      "resource": "leads",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/leads",
+          "description": "Listar todos los leads",
+          "parameters": [
+            {
+              "name": "skip",
+              "type": "integer",
+              "required": false,
+              "default": 0,
+              "description": "Número de registros a omitir"
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false,
+              "default": 100,
+              "description": "Número máximo de registros a retornar"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por estado del lead"
+            },
+            {
+              "name": "campaign_id",
+              "type": "uuid",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por campaña"
+            },
+            {
+              "name": "company_id",
+              "type": "uuid",
+              "required": false,
+              "default": null,
+              "description": "Filtrar por empresa"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "list",
+            "schema": "LeadListResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["lead_follower", "data_viewer", "company_admin"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/leads/{lead_id}",
+          "description": "Obtener un lead específico",
+          "parameters": [
+            {
+              "name": "lead_id",
+              "type": "uuid",
+              "required": true,
+              "description": "ID del lead"
+            }
+          ],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "LeadResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["lead_follower", "data_viewer", "company_admin"]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/leads/export",
+          "description": "Exportar leads a CSV",
+          "parameters": [],
+          "request_body": {
+            "schema": "LeadExportRequest",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "ExportJobResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": ["data_viewer", "company_admin"]
+          }
+        }
+      ]
+    },
+    {
+      "entity": "Auth",
+      "resource": "auth",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "description": "Iniciar sesión",
+          "parameters": [],
+          "request_body": {
+            "schema": "LoginRequest",
+            "required": true
+          },
+          "response": {
+            "type": "detail",
+            "schema": "LoginResponse"
+          },
+          "authentication": {
+            "required": false,
+            "roles": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "description": "Obtener información del usuario actual",
+          "parameters": [],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "UserResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "description": "Cerrar sesión",
+          "parameters": [],
+          "request_body": null,
+          "response": {
+            "type": "success",
+            "schema": "SuccessResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "description": "Renovar token de acceso",
+          "parameters": [],
+          "request_body": null,
+          "response": {
+            "type": "detail",
+            "schema": "LoginResponse"
+          },
+          "authentication": {
+            "required": true,
+            "roles": []
+          }
+        }
+      ]
+    }
+  ]
+}

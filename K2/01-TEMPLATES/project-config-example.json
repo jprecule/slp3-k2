@@ -1,0 +1,299 @@
+{
+  "project": {
+    "name": "Sistema de Gestión de Empresas",
+    "version": "1.0.0",
+    "description": "Sistema completo para gestión de empresas, usuarios y roles",
+    "author": "Juan Pérez",
+    "email": "juan@empresa.com",
+    "repository": "https://github.com/empresa/sistema-gestion",
+    "license": "MIT",
+    "created_at": "2024-01-15",
+    "updated_at": "2024-01-15"
+  },
+  "technology_stack": {
+    "backend": {
+      "framework": "FastAPI",
+      "version": "0.104.1",
+      "language": "Python",
+      "version_python": "3.11",
+      "database": "PostgreSQL",
+      "version_database": "15",
+      "orm": "SQLAlchemy",
+      "version_orm": "2.0.23",
+      "migrations": "Alembic",
+      "version_migrations": "1.12.1",
+      "authentication": "JWT",
+      "validation": "Pydantic",
+      "version_validation": "2.5.0"
+    },
+    "frontend": {
+      "framework": "React",
+      "version": "18.2.0",
+      "language": "TypeScript",
+      "version_typescript": "5.2.2",
+      "build_tool": "Vite",
+      "version_build": "5.0.0",
+      "routing": "React Router",
+      "version_routing": "6.18.0",
+      "state_management": "Zustand",
+      "version_state": "4.4.7",
+      "http_client": "Axios",
+      "version_http": "1.6.0",
+      "ui_library": "Tailwind CSS",
+      "version_ui": "3.3.6",
+      "icons": "Lucide React",
+      "version_icons": "0.292.0",
+      "notifications": "React Hot Toast",
+      "version_notifications": "2.4.1"
+    },
+    "infrastructure": {
+      "containerization": "Docker",
+      "version_docker": "24.0.0",
+      "orchestration": "Docker Compose",
+      "version_compose": "2.21.0",
+      "reverse_proxy": "Nginx",
+      "version_nginx": "1.25.0",
+      "environment": "Development/Production",
+      "monitoring": "Health Checks",
+      "logging": "Structured Logging"
+    },
+    "development": {
+      "testing": "Pytest",
+      "version_testing": "7.4.3",
+      "linting_backend": "Flake8",
+      "version_linting_backend": "6.1.0",
+      "linting_frontend": "ESLint",
+      "version_linting_frontend": "8.52.0",
+      "type_checking": "MyPy",
+      "version_type_checking": "1.7.0",
+      "formatting": "Black",
+      "version_formatting": "23.11.0",
+      "pre_commit": "Pre-commit",
+      "version_pre_commit": "3.5.0"
+    }
+  },
+  "project_structure": {
+    "backend": {
+      "path": "backend/",
+      "main_file": "src/app/main.py",
+      "config_file": "src/app/config.py",
+      "database_file": "src/app/database.py",
+      "entities_path": "src/app/domain/entities/",
+      "schemas_path": "src/app/schemas/",
+      "services_path": "src/app/services/",
+      "api_path": "src/app/api/",
+      "middleware_path": "src/app/middleware/",
+      "tests_path": "tests/"
+    },
+    "frontend": {
+      "path": "web/",
+      "main_file": "src/main.tsx",
+      "app_file": "src/App.tsx",
+      "components_path": "src/components/",
+      "pages_path": "src/pages/",
+      "services_path": "src/services/",
+      "state_path": "src/state/",
+      "hooks_path": "src/hooks/",
+      "types_path": "src/types/",
+      "utils_path": "src/utils/",
+      "tests_path": "src/__tests__/"
+    },
+    "infrastructure": {
+      "docker_compose": "docker-compose.yml",
+      "nginx_config": "ops/nginx.conf",
+      "dockerfile_backend": "backend/Dockerfile",
+      "dockerfile_frontend": "web/Dockerfile",
+      "env_file": ".env",
+      "env_example": ".env.example"
+    },
+    "documentation": {
+      "readme": "README.md",
+      "api_docs": "docs/api/",
+      "user_docs": "docs/user/",
+      "dev_docs": "docs/development/",
+      "deployment_docs": "docs/deployment/"
+    }
+  },
+  "database_config": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "sistema_gestion",
+    "username": "postgres",
+    "password": "password123",
+    "pool_size": 10,
+    "max_overflow": 20,
+    "echo": false,
+    "ssl": false
+  },
+  "api_config": {
+    "base_url": "/api/v1",
+    "host": "0.0.0.0",
+    "port": 8000,
+    "cors_origins": ["http://localhost:3001"],
+    "cors_methods": ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    "cors_headers": ["*"],
+    "jwt_secret": "super-secret-key-change-in-production",
+    "jwt_algorithm": "HS256",
+    "jwt_expire_minutes": 30,
+    "refresh_token_expire_days": 7
+  },
+  "frontend_config": {
+    "base_url": "http://localhost:3001",
+    "api_url": "/api/v1",
+    "port": 3001,
+    "host": "0.0.0.0",
+    "build_path": "dist/",
+    "public_path": "public/",
+    "assets_path": "src/assets/",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "secondary_color": "#6B7280",
+      "success_color": "#10B981",
+      "warning_color": "#F59E0B",
+      "error_color": "#EF4444",
+      "info_color": "#3B82F6"
+    }
+  },
+  "development_config": {
+    "hot_reload": true,
+    "debug_mode": true,
+    "log_level": "DEBUG",
+    "auto_reload": true,
+    "watch_files": true,
+    "reload_dirs": ["src/"],
+    "exclude_dirs": ["tests/", "docs/"]
+  },
+  "production_config": {
+    "hot_reload": false,
+    "debug_mode": false,
+    "log_level": "INFO",
+    "auto_reload": false,
+    "watch_files": false,
+    "gzip_compression": true,
+    "static_files": true,
+    "caching": true,
+    "rate_limiting": true
+  },
+  "testing_config": {
+    "backend": {
+      "test_database": "test_sistema_gestion",
+      "test_host": "localhost",
+      "test_port": 5432,
+      "test_username": "postgres",
+      "test_password": "password123",
+      "coverage_threshold": 80,
+      "test_timeout": 30
+    },
+    "frontend": {
+      "test_environment": "jsdom",
+      "coverage_threshold": 80,
+      "test_timeout": 10000,
+      "mock_api": true,
+      "mock_auth": true
+    }
+  },
+  "deployment_config": {
+    "environment": "production",
+    "domain": "sistema-gestion.empresa.com",
+    "ssl": true,
+    "ssl_cert": "/etc/ssl/certs/sistema-gestion.crt",
+    "ssl_key": "/etc/ssl/private/sistema-gestion.key",
+    "backup_enabled": true,
+    "backup_schedule": "0 2 * * *",
+    "monitoring_enabled": true,
+    "health_check_interval": 30,
+    "log_retention_days": 30
+  },
+  "security_config": {
+    "password_min_length": 8,
+    "password_require_uppercase": true,
+    "password_require_lowercase": true,
+    "password_require_numbers": true,
+    "password_require_symbols": true,
+    "session_timeout_minutes": 30,
+    "max_login_attempts": 5,
+    "lockout_duration_minutes": 15,
+    "rate_limit_requests_per_minute": 100,
+    "rate_limit_burst": 200
+  },
+  "features": {
+    "authentication": true,
+    "authorization": true,
+    "user_management": true,
+    "role_management": true,
+    "company_management": true,
+    "audit_logging": true,
+    "email_notifications": false,
+    "file_upload": false,
+    "export_data": false,
+    "import_data": false,
+    "api_documentation": true,
+    "health_checks": true,
+    "metrics": false,
+    "caching": false
+  },
+  "integrations": {
+    "email_service": {
+      "enabled": false,
+      "provider": "smtp",
+      "host": "smtp.gmail.com",
+      "port": 587,
+      "username": "sistema@empresa.com",
+      "password": "app-password"
+    },
+    "storage_service": {
+      "enabled": false,
+      "provider": "local",
+      "path": "/uploads/"
+    },
+    "monitoring_service": {
+      "enabled": false,
+      "provider": "prometheus",
+      "endpoint": "http://localhost:9090"
+    }
+  },
+  "customization": {
+    "branding": {
+      "logo_url": "/logo.png",
+      "favicon_url": "/favicon.ico",
+      "company_name": "Empresa S.A.",
+      "company_url": "https://empresa.com",
+      "support_email": "soporte@empresa.com"
+    },
+    "localization": {
+      "default_language": "es",
+      "supported_languages": ["es", "en"],
+      "date_format": "DD/MM/YYYY",
+      "time_format": "HH:mm",
+      "currency": "CLP",
+      "timezone": "America/Santiago"
+    },
+    "ui_customization": {
+      "sidebar_collapsed": false,
+      "theme_mode": "light",
+      "primary_navigation": "sidebar",
+      "show_breadcrumbs": true,
+      "show_search": true,
+      "show_notifications": true
+    }
+  },
+  "maintenance": {
+    "backup": {
+      "enabled": true,
+      "schedule": "0 2 * * *",
+      "retention_days": 30,
+      "location": "/backups/"
+    },
+    "updates": {
+      "auto_update": false,
+      "update_schedule": "0 3 * * 0",
+      "maintenance_window": "02:00-04:00"
+    },
+    "monitoring": {
+      "enabled": true,
+      "check_interval": 300,
+      "alert_email": "admin@empresa.com",
+      "alert_threshold": 95
+    }
+  }
+}

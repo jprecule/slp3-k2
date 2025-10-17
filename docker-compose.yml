@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: slp3k2-postgres
+    environment:
+      POSTGRES_DB: slp3_k2
+      POSTGRES_USER: slp3_user
+      POSTGRES_PASSWORD: slp3_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - slp3k2_postgres_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - slp3k2-network
+    restart: unless-stopped
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: slp3k2-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://slp3_user:slp3_password@postgres:5432/slp3_k2
+      - SECRET_KEY=your-secret-key-here
+      - ENVIRONMENT=development
+      - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.0.100:3000
+      - STORAGE_PATH=/app/storage
+      - MAX_FILE_SIZE=10485760
+      - COMPANY_QUOTA=2147483648
+    depends_on:
+      - postgres
+    networks:
+      - slp3k2-network
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+      - slp3k2_storage:/app/storage
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: slp3k2-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://127.0.0.1:8000
+      - VITE_APP_NAME=Sistema LP3 v.K2-0.1
+      - VITE_HOST=0.0.0.0
+    depends_on:
+      - backend
+    networks:
+      - slp3k2-network
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  redis:
+    image: redis:7-alpine
+    container_name: slp3k2-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - slp3k2-network
+    restart: unless-stopped
+
+volumes:
+  slp3k2_postgres_data:
+  slp3k2_storage:
+
+networks:
+  slp3k2-network:
+    driver: bridge

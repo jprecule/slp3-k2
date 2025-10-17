@@ -1,0 +1,679 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UI Specification Schema",
+  "description": "Schema para validar la especificación de UI del proyecto",
+  "type": "object",
+  "required": ["project", "pages"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "primary_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "secondary_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "success_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "warning_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "error_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "background_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "text_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "border_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "component", "title", "description"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^/"
+              },
+              "component": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50,
+                "pattern": "^[A-Z][a-zA-Z0-9]*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "requires_auth": {
+                "type": "boolean"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "route", "title", "description", "type", "components"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "route": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^/"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "entity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["list", "detail", "form", "dashboard"]
+          },
+          "requires_auth": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            }
+          },
+          "components": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["type", "entity_fields", "actions", "validations", "filters", "pagination"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["table", "form", "card", "chart", "list", "grid"]
+                },
+                "entity_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  }
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["name", "type", "endpoint", "method"],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["create", "edit", "delete", "view", "custom"]
+                      },
+                      "endpoint": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method": {
+                        "type": "string",
+                        "enum": ["GET", "POST", "PUT", "DELETE", "PATCH"]
+                      },
+                      "requires_confirmation": {
+                        "type": "boolean"
+                      },
+                      "roles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50
+                        }
+                      }
+                    }
+                  }
+                },
+                "validations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["field", "type", "message"],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["required", "email", "min_length", "max_length", "pattern", "min_value", "max_value"]
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  }
+                },
+                "filters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["field", "type", "label"],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["text", "select", "date", "number", "boolean"]
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["value", "label"],
+                          "properties": {
+                            "value": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "pagination": {
+                  "type": "object",
+                  "required": ["enabled", "page_size", "show_total"],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "page_size": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "show_total": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "props", "events", "validation"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["button", "input", "select", "textarea", "checkbox", "radio", "date", "file"]
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "required", "description"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["string", "number", "boolean", "object", "array"]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "default": {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "description"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "payload": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "validation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "message"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["required", "email", "min_length", "max_length", "pattern", "min_value", "max_value"]
+                },
+                "value": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "entity", "type", "fields", "actions"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "entity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["create", "edit"]
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "label", "required"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["text", "email", "password", "number", "date", "select", "textarea", "checkbox", "radio", "file"]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "placeholder": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "default": {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                "validation": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["type", "message"],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["required", "email", "min_length", "max_length", "pattern", "min_value", "max_value"]
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  }
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["value", "label"],
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["submit", "cancel", "custom"]
+                },
+                "endpoint": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "method": {
+                  "type": "string",
+                  "enum": ["GET", "POST", "PUT", "DELETE", "PATCH"]
+                },
+                "success_message": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "error_message": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "action": {
+                  "type": "string",
+                  "enum": ["navigate_back", "navigate_to"]
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "properties": {
+        "main_menu": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "icon", "route", "roles"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "route": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^/"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                }
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "user_menu": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "icon", "action", "roles"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "action": {
+                "type": "string",
+                "enum": ["navigate", "logout", "custom"]
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": "object",
+          "properties": {
+            "show_logo": {
+              "type": "boolean"
+            },
+            "logo_url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "show_navigation": {
+              "type": "boolean"
+            },
+            "show_user_menu": {
+              "type": "boolean"
+            }
+          }
+        },
+        "sidebar": {
+          "type": "object",
+          "properties": {
+            "collapsible": {
+              "type": "boolean"
+            },
+            "default_collapsed": {
+              "type": "boolean"
+            },
+            "show_navigation": {
+              "type": "boolean"
+            }
+          }
+        },
+        "footer": {
+          "type": "object",
+          "properties": {
+            "show_copyright": {
+              "type": "boolean"
+            },
+            "copyright_text": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "show_links": {
+              "type": "boolean"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "url"],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^/"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

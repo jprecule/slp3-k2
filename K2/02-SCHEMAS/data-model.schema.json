@@ -1,0 +1,334 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Data Model Schema",
+  "description": "Schema para validar el modelo de datos del proyecto",
+  "type": "object",
+  "required": ["project", "entities"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "version", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9\\s\\-_]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "database": {
+          "type": "object",
+          "required": ["type", "host", "port", "name", "user", "password"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["postgresql", "mysql", "sqlite"]
+            },
+            "host": {
+              "type": "string",
+              "minLength": 1
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "pattern": "^[a-zA-Z0-9_]+$"
+            },
+            "user": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            },
+            "password": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "backend": {
+          "type": "object",
+          "required": ["framework", "port", "language"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["fastapi", "django", "flask", "express", "nest"]
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 65535
+            },
+            "language": {
+              "type": "string",
+              "enum": ["python", "javascript", "typescript"]
+            }
+          }
+        },
+        "frontend": {
+          "type": "object",
+          "required": ["framework", "port", "language"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["react", "vue", "angular", "svelte"]
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 65535
+            },
+            "language": {
+              "type": "string",
+              "enum": ["javascript", "typescript"]
+            }
+          }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "table_name", "description", "fields"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "table_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "required", "description"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["string", "integer", "boolean", "datetime", "uuid", "text", "decimal", "float"]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "unique": {
+                  "type": "boolean"
+                },
+                "default": {
+                  "type": ["string", "number", "boolean", "null"]
+                },
+                "max_length": {
+                  "type": ["integer", "null"],
+                  "minimum": 1
+                },
+                "validation": {
+                  "type": "object",
+                  "properties": {
+                    "min_length": {
+                      "type": ["integer", "null"],
+                      "minimum": 0
+                    },
+                    "max_length": {
+                      "type": ["integer", "null"],
+                      "minimum": 1
+                    },
+                    "pattern": {
+                      "type": ["string", "null"]
+                    },
+                    "min_value": {
+                      "type": ["number", "null"]
+                    },
+                    "max_value": {
+                      "type": ["number", "null"]
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "target_entity", "foreign_key", "description"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["one-to-many", "many-to-one", "many-to-many"]
+                },
+                "target_entity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50,
+                  "pattern": "^[A-Z][a-zA-Z0-9]*$"
+                },
+                "foreign_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "back_populates": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "indexes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "fields"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50,
+                  "pattern": "^idx_[a-z][a-z0-9_]*$"
+                },
+                "fields": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  }
+                },
+                "unique": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["check", "unique", "foreign_key"]
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "enums": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "values", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            }
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity", "data"],
+        "properties": {
+          "entity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

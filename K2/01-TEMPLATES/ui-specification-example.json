@@ -1,0 +1,872 @@
+{
+  "project": {
+    "name": "Sistema de Blog",
+    "description": "Sistema completo de blog con usuarios, posts y comentarios",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "secondary_color": "#6B7280",
+      "success_color": "#10B981",
+      "warning_color": "#F59E0B",
+      "error_color": "#EF4444",
+      "background_color": "#FFFFFF",
+      "text_color": "#111827",
+      "border_color": "#E5E7EB"
+    },
+    "routes": [
+      {
+        "path": "/",
+        "component": "HomePage",
+        "title": "Inicio",
+        "description": "Página principal del blog",
+        "requires_auth": false,
+        "roles": []
+      },
+      {
+        "path": "/posts",
+        "component": "PostsPage",
+        "title": "Posts",
+        "description": "Lista de todos los posts",
+        "requires_auth": false,
+        "roles": []
+      },
+      {
+        "path": "/posts/:id",
+        "component": "PostDetailPage",
+        "title": "Detalle del Post",
+        "description": "Vista detallada de un post",
+        "requires_auth": false,
+        "roles": []
+      },
+      {
+        "path": "/posts/create",
+        "component": "PostCreatePage",
+        "title": "Crear Post",
+        "description": "Crear un nuevo post",
+        "requires_auth": true,
+        "roles": []
+      },
+      {
+        "path": "/posts/:id/edit",
+        "component": "PostEditPage",
+        "title": "Editar Post",
+        "description": "Editar un post existente",
+        "requires_auth": true,
+        "roles": []
+      },
+      {
+        "path": "/login",
+        "component": "LoginPage",
+        "title": "Iniciar Sesión",
+        "description": "Página de login",
+        "requires_auth": false,
+        "roles": []
+      },
+      {
+        "path": "/register",
+        "component": "RegisterPage",
+        "title": "Registrarse",
+        "description": "Página de registro",
+        "requires_auth": false,
+        "roles": []
+      },
+      {
+        "path": "/admin",
+        "component": "AdminPage",
+        "title": "Administración",
+        "description": "Panel de administración",
+        "requires_auth": true,
+        "roles": ["admin"]
+      }
+    ]
+  },
+  "pages": [
+    {
+      "name": "HomePage",
+      "route": "/",
+      "title": "Inicio",
+      "description": "Página principal del blog",
+      "entity": "",
+      "type": "dashboard",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "card",
+          "entity_fields": [],
+          "actions": [],
+          "validations": [],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        },
+        {
+          "type": "list",
+          "entity_fields": ["title", "excerpt", "author", "published_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/posts/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [],
+          "filters": [
+            {
+              "field": "status",
+              "type": "select",
+              "label": "Estado",
+              "options": [
+                {"value": "published", "label": "Publicado"},
+                {"value": "draft", "label": "Borrador"}
+              ]
+            }
+          ],
+          "pagination": {
+            "enabled": true,
+            "page_size": 5,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "PostsPage",
+      "route": "/posts",
+      "title": "Posts",
+      "description": "Lista de todos los posts",
+      "entity": "Post",
+      "type": "list",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "table",
+          "entity_fields": ["title", "author", "status", "published_at", "created_at"],
+          "actions": [
+            {
+              "name": "view",
+              "type": "view",
+              "endpoint": "/posts/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "edit",
+              "type": "edit",
+              "endpoint": "/posts/{id}/edit",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["admin"]
+            },
+            {
+              "name": "delete",
+              "type": "delete",
+              "endpoint": "/api/v1/posts/{id}",
+              "method": "DELETE",
+              "requires_confirmation": true,
+              "roles": ["admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [
+            {
+              "field": "status",
+              "type": "select",
+              "label": "Estado",
+              "options": [
+                {"value": "published", "label": "Publicado"},
+                {"value": "draft", "label": "Borrador"},
+                {"value": "archived", "label": "Archivado"}
+              ]
+            },
+            {
+              "field": "author",
+              "type": "text",
+              "label": "Autor"
+            },
+            {
+              "field": "published_at",
+              "type": "date",
+              "label": "Fecha de publicación"
+            }
+          ],
+          "pagination": {
+            "enabled": true,
+            "page_size": 10,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "PostDetailPage",
+      "route": "/posts/:id",
+      "title": "Detalle del Post",
+      "description": "Vista detallada de un post",
+      "entity": "Post",
+      "type": "detail",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "card",
+          "entity_fields": ["title", "content", "author", "published_at", "created_at"],
+          "actions": [
+            {
+              "name": "edit",
+              "type": "edit",
+              "endpoint": "/posts/{id}/edit",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": ["admin"]
+            },
+            {
+              "name": "delete",
+              "type": "delete",
+              "endpoint": "/api/v1/posts/{id}",
+              "method": "DELETE",
+              "requires_confirmation": true,
+              "roles": ["admin"]
+            }
+          ],
+          "validations": [],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        },
+        {
+          "type": "list",
+          "entity_fields": ["content", "author", "created_at"],
+          "actions": [
+            {
+              "name": "reply",
+              "type": "custom",
+              "endpoint": "/api/v1/comments",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [],
+          "filters": [],
+          "pagination": {
+            "enabled": true,
+            "page_size": 20,
+            "show_total": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "PostCreatePage",
+      "route": "/posts/create",
+      "title": "Crear Post",
+      "description": "Crear un nuevo post",
+      "entity": "Post",
+      "type": "form",
+      "requires_auth": true,
+      "roles": [],
+      "components": [
+        {
+          "type": "form",
+          "entity_fields": ["title", "slug", "content", "excerpt", "status"],
+          "actions": [
+            {
+              "name": "submit",
+              "type": "create",
+              "endpoint": "/api/v1/posts",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "cancel",
+              "type": "cancel",
+              "endpoint": "/posts",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [
+            {
+              "field": "title",
+              "type": "required",
+              "value": "",
+              "message": "El título es requerido"
+            },
+            {
+              "field": "title",
+              "type": "min_length",
+              "value": "1",
+              "message": "El título debe tener al menos 1 carácter"
+            },
+            {
+              "field": "title",
+              "type": "max_length",
+              "value": "200",
+              "message": "El título no puede tener más de 200 caracteres"
+            },
+            {
+              "field": "content",
+              "type": "required",
+              "value": "",
+              "message": "El contenido es requerido"
+            },
+            {
+              "field": "content",
+              "type": "min_length",
+              "value": "1",
+              "message": "El contenido debe tener al menos 1 carácter"
+            },
+            {
+              "field": "slug",
+              "type": "pattern",
+              "value": "^[a-z0-9-]+$",
+              "message": "El slug solo puede contener letras minúsculas, números y guiones"
+            }
+          ],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "PostEditPage",
+      "route": "/posts/:id/edit",
+      "title": "Editar Post",
+      "description": "Editar un post existente",
+      "entity": "Post",
+      "type": "form",
+      "requires_auth": true,
+      "roles": [],
+      "components": [
+        {
+          "type": "form",
+          "entity_fields": ["title", "slug", "content", "excerpt", "status"],
+          "actions": [
+            {
+              "name": "submit",
+              "type": "edit",
+              "endpoint": "/api/v1/posts/{id}",
+              "method": "PUT",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "cancel",
+              "type": "cancel",
+              "endpoint": "/posts/{id}",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [
+            {
+              "field": "title",
+              "type": "required",
+              "value": "",
+              "message": "El título es requerido"
+            },
+            {
+              "field": "title",
+              "type": "min_length",
+              "value": "1",
+              "message": "El título debe tener al menos 1 carácter"
+            },
+            {
+              "field": "title",
+              "type": "max_length",
+              "value": "200",
+              "message": "El título no puede tener más de 200 caracteres"
+            },
+            {
+              "field": "content",
+              "type": "required",
+              "value": "",
+              "message": "El contenido es requerido"
+            },
+            {
+              "field": "content",
+              "type": "min_length",
+              "value": "1",
+              "message": "El contenido debe tener al menos 1 carácter"
+            },
+            {
+              "field": "slug",
+              "type": "pattern",
+              "value": "^[a-z0-9-]+$",
+              "message": "El slug solo puede contener letras minúsculas, números y guiones"
+            }
+          ],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "LoginPage",
+      "route": "/login",
+      "title": "Iniciar Sesión",
+      "description": "Página de login",
+      "entity": "User",
+      "type": "form",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "form",
+          "entity_fields": ["email", "password"],
+          "actions": [
+            {
+              "name": "submit",
+              "type": "custom",
+              "endpoint": "/api/v1/auth/login",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [
+            {
+              "field": "email",
+              "type": "required",
+              "value": "",
+              "message": "El email es requerido"
+            },
+            {
+              "field": "email",
+              "type": "email",
+              "value": "",
+              "message": "El email debe tener un formato válido"
+            },
+            {
+              "field": "password",
+              "type": "required",
+              "value": "",
+              "message": "La contraseña es requerida"
+            },
+            {
+              "field": "password",
+              "type": "min_length",
+              "value": "6",
+              "message": "La contraseña debe tener al menos 6 caracteres"
+            }
+          ],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "RegisterPage",
+      "route": "/register",
+      "title": "Registrarse",
+      "description": "Página de registro",
+      "entity": "User",
+      "type": "form",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "form",
+          "entity_fields": ["username", "email", "password", "first_name", "last_name"],
+          "actions": [
+            {
+              "name": "submit",
+              "type": "create",
+              "endpoint": "/api/v1/auth/register",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": []
+            },
+            {
+              "name": "cancel",
+              "type": "cancel",
+              "endpoint": "/login",
+              "method": "GET",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [
+            {
+              "field": "username",
+              "type": "required",
+              "value": "",
+              "message": "El nombre de usuario es requerido"
+            },
+            {
+              "field": "username",
+              "type": "min_length",
+              "value": "3",
+              "message": "El nombre de usuario debe tener al menos 3 caracteres"
+            },
+            {
+              "field": "username",
+              "type": "max_length",
+              "value": "50",
+              "message": "El nombre de usuario no puede tener más de 50 caracteres"
+            },
+            {
+              "field": "username",
+              "type": "pattern",
+              "value": "^[a-zA-Z0-9_]+$",
+              "message": "El nombre de usuario solo puede contener letras, números y guiones bajos"
+            },
+            {
+              "field": "email",
+              "type": "required",
+              "value": "",
+              "message": "El email es requerido"
+            },
+            {
+              "field": "email",
+              "type": "email",
+              "value": "",
+              "message": "El email debe tener un formato válido"
+            },
+            {
+              "field": "password",
+              "type": "required",
+              "value": "",
+              "message": "La contraseña es requerida"
+            },
+            {
+              "field": "password",
+              "type": "min_length",
+              "value": "6",
+              "message": "La contraseña debe tener al menos 6 caracteres"
+            },
+            {
+              "field": "first_name",
+              "type": "required",
+              "value": "",
+              "message": "El nombre es requerido"
+            },
+            {
+              "field": "last_name",
+              "type": "required",
+              "value": "",
+              "message": "El apellido es requerido"
+            }
+          ],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "type": "button",
+      "props": [
+        {
+          "name": "variant",
+          "type": "string",
+          "required": false,
+          "default": "primary",
+          "description": "Estilo del botón"
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "default": "medium",
+          "description": "Tamaño del botón"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Si el botón está deshabilitado"
+        }
+      ],
+      "events": [
+        {
+          "name": "onClick",
+          "description": "Se ejecuta cuando se hace clic en el botón",
+          "payload": {}
+        }
+      ],
+      "validation": []
+    },
+    {
+      "name": "Input",
+      "type": "input",
+      "props": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": false,
+          "default": "text",
+          "description": "Tipo de input"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Texto placeholder"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Si el campo es requerido"
+        }
+      ],
+      "events": [
+        {
+          "name": "onChange",
+          "description": "Se ejecuta cuando cambia el valor",
+          "payload": {"value": "string"}
+        }
+      ],
+      "validation": [
+        {
+          "type": "required",
+          "value": "",
+          "message": "Este campo es requerido"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "PostCreateForm",
+      "entity": "Post",
+      "type": "create",
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Título",
+          "placeholder": "Ingresa el título del post",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "",
+              "message": "El título es requerido"
+            },
+            {
+              "type": "min_length",
+              "value": "1",
+              "message": "El título debe tener al menos 1 carácter"
+            },
+            {
+              "type": "max_length",
+              "value": "200",
+              "message": "El título no puede tener más de 200 caracteres"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "label": "Slug",
+          "placeholder": "url-del-post",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "",
+              "message": "El slug es requerido"
+            },
+            {
+              "type": "pattern",
+              "value": "^[a-z0-9-]+$",
+              "message": "El slug solo puede contener letras minúsculas, números y guiones"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "content",
+          "type": "textarea",
+          "label": "Contenido",
+          "placeholder": "Escribe el contenido del post",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "",
+              "message": "El contenido es requerido"
+            },
+            {
+              "type": "min_length",
+              "value": "1",
+              "message": "El contenido debe tener al menos 1 carácter"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "excerpt",
+          "type": "textarea",
+          "label": "Resumen",
+          "placeholder": "Resumen del post (opcional)",
+          "required": false,
+          "default": null,
+          "validation": [
+            {
+              "type": "max_length",
+              "value": "500",
+              "message": "El resumen no puede tener más de 500 caracteres"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "label": "Estado",
+          "placeholder": "Selecciona el estado",
+          "required": true,
+          "default": "draft",
+          "validation": [
+            {
+              "type": "required",
+              "value": "",
+              "message": "El estado es requerido"
+            }
+          ],
+          "options": [
+            {"value": "draft", "label": "Borrador"},
+            {"value": "published", "label": "Publicado"},
+            {"value": "archived", "label": "Archivado"}
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "name": "submit",
+          "type": "submit",
+          "endpoint": "/api/v1/posts",
+          "method": "POST",
+          "success_message": "Post creado exitosamente",
+          "error_message": "Error al crear el post"
+        },
+        {
+          "name": "cancel",
+          "type": "cancel",
+          "action": "navigate_back",
+          "target": ""
+        }
+      ]
+    }
+  ],
+  "navigation": {
+    "main_menu": [
+      {
+        "label": "Inicio",
+        "icon": "home",
+        "route": "/",
+        "roles": [],
+        "children": []
+      },
+      {
+        "label": "Posts",
+        "icon": "article",
+        "route": "/posts",
+        "roles": [],
+        "children": []
+      },
+      {
+        "label": "Crear Post",
+        "icon": "add",
+        "route": "/posts/create",
+        "roles": [],
+        "children": []
+      },
+      {
+        "label": "Administración",
+        "icon": "admin_panel_settings",
+        "route": "/admin",
+        "roles": ["admin"],
+        "children": []
+      }
+    ],
+    "user_menu": [
+      {
+        "label": "Perfil",
+        "icon": "person",
+        "action": "navigate",
+        "target": "/profile",
+        "roles": []
+      },
+      {
+        "label": "Configuración",
+        "icon": "settings",
+        "action": "navigate",
+        "target": "/settings",
+        "roles": []
+      },
+      {
+        "label": "Cerrar Sesión",
+        "icon": "logout",
+        "action": "logout",
+        "target": "",
+        "roles": []
+      }
+    ]
+  },
+  "layout": {
+    "header": {
+      "show_logo": true,
+      "logo_url": "/logo.png",
+      "show_navigation": true,
+      "show_user_menu": true
+    },
+    "sidebar": {
+      "collapsible": true,
+      "default_collapsed": false,
+      "show_navigation": true
+    },
+    "footer": {
+      "show_copyright": true,
+      "copyright_text": "© 2024 Sistema de Blog. Todos los derechos reservados.",
+      "show_links": true,
+      "links": [
+        {"label": "Acerca de", "url": "/about"},
+        {"label": "Contacto", "url": "/contact"},
+        {"label": "Política de Privacidad", "url": "/privacy"}
+      ]
+    }
+  }
+}

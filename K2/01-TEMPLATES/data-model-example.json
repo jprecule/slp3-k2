@@ -1,0 +1,554 @@
+{
+  "project": {
+    "name": "Sistema de Blog",
+    "version": "1.0.0",
+    "description": "Sistema completo de blog con usuarios, posts y comentarios",
+    "author": "Tu Nombre",
+    "database": {
+      "type": "postgresql",
+      "host": "localhost",
+      "port": 5432,
+      "name": "blog_db",
+      "user": "blog_user",
+      "password": "blog_password"
+    },
+    "backend": {
+      "framework": "fastapi",
+      "port": 8000,
+      "language": "python"
+    },
+    "frontend": {
+      "framework": "react",
+      "port": 3001,
+      "language": "typescript"
+    }
+  },
+  "entities": [
+    {
+      "name": "User",
+      "table_name": "users",
+      "description": "Usuarios del sistema de blog",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador único del usuario"
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "default": null,
+          "max_length": 50,
+          "validation": {
+            "min_length": 3,
+            "max_length": 50,
+            "pattern": "^[a-zA-Z0-9_]+$"
+          },
+          "description": "Nombre de usuario único"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "default": null,
+          "max_length": 255,
+          "validation": {
+            "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+          },
+          "description": "Email del usuario"
+        },
+        {
+          "name": "password_hash",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 255,
+          "validation": {},
+          "description": "Hash de la contraseña"
+        },
+        {
+          "name": "first_name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "min_length": 1,
+            "max_length": 100
+          },
+          "description": "Nombre del usuario"
+        },
+        {
+          "name": "last_name",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 100,
+          "validation": {
+            "min_length": 1,
+            "max_length": 100
+          },
+          "description": "Apellido del usuario"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el usuario está activo"
+        },
+        {
+          "name": "is_admin",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": false,
+          "validation": {},
+          "description": "Indica si el usuario es administrador"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creación del usuario"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de última actualización"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "one-to-many",
+          "target_entity": "Post",
+          "foreign_key": "author_id",
+          "back_populates": "author",
+          "description": "Posts escritos por el usuario"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "Comment",
+          "foreign_key": "author_id",
+          "back_populates": "author",
+          "description": "Comentarios escritos por el usuario"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_username",
+          "fields": ["username"],
+          "unique": true
+        },
+        {
+          "name": "idx_users_email",
+          "fields": ["email"],
+          "unique": true
+        },
+        {
+          "name": "idx_users_created_at",
+          "fields": ["created_at"],
+          "unique": false
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Post",
+      "table_name": "posts",
+      "description": "Posts del blog",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador único del post"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "max_length": 200,
+          "validation": {
+            "min_length": 1,
+            "max_length": 200
+          },
+          "description": "Título del post"
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "default": null,
+          "max_length": 250,
+          "validation": {
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Slug único para la URL"
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {
+            "min_length": 1
+          },
+          "description": "Contenido del post"
+        },
+        {
+          "name": "excerpt",
+          "type": "text",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {
+            "max_length": 500
+          },
+          "description": "Resumen del post"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "unique": false,
+          "default": "draft",
+          "validation": {
+            "choices": ["draft", "published", "archived"]
+          },
+          "description": "Estado del post"
+        },
+        {
+          "name": "author_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del autor del post"
+        },
+        {
+          "name": "published_at",
+          "type": "datetime",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "Fecha de publicación"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creación"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de última actualización"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "User",
+          "foreign_key": "author_id",
+          "back_populates": "posts",
+          "description": "Autor del post"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "Comment",
+          "foreign_key": "post_id",
+          "back_populates": "post",
+          "description": "Comentarios del post"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_posts_slug",
+          "fields": ["slug"],
+          "unique": true
+        },
+        {
+          "name": "idx_posts_author_id",
+          "fields": ["author_id"],
+          "unique": false
+        },
+        {
+          "name": "idx_posts_status",
+          "fields": ["status"],
+          "unique": false
+        },
+        {
+          "name": "idx_posts_published_at",
+          "fields": ["published_at"],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_posts_author_id",
+          "type": "foreign_key",
+          "condition": "author_id REFERENCES users(id)"
+        }
+      ]
+    },
+    {
+      "name": "Comment",
+      "table_name": "comments",
+      "description": "Comentarios en los posts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "unique": true,
+          "default": "uuid_generate_v4()",
+          "validation": {},
+          "description": "Identificador único del comentario"
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {
+            "min_length": 1,
+            "max_length": 1000
+          },
+          "description": "Contenido del comentario"
+        },
+        {
+          "name": "author_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del autor del comentario"
+        },
+        {
+          "name": "post_id",
+          "type": "uuid",
+          "required": true,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del post comentado"
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "required": false,
+          "unique": false,
+          "default": null,
+          "validation": {},
+          "description": "ID del comentario padre (para respuestas)"
+        },
+        {
+          "name": "is_approved",
+          "type": "boolean",
+          "required": true,
+          "unique": false,
+          "default": true,
+          "validation": {},
+          "description": "Indica si el comentario está aprobado"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de creación"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "unique": false,
+          "default": "CURRENT_TIMESTAMP",
+          "validation": {},
+          "description": "Fecha de última actualización"
+        }
+      ],
+      "relationships": [
+        {
+          "type": "many-to-one",
+          "target_entity": "User",
+          "foreign_key": "author_id",
+          "back_populates": "comments",
+          "description": "Autor del comentario"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Post",
+          "foreign_key": "post_id",
+          "back_populates": "comments",
+          "description": "Post comentado"
+        },
+        {
+          "type": "many-to-one",
+          "target_entity": "Comment",
+          "foreign_key": "parent_id",
+          "back_populates": "replies",
+          "description": "Comentario padre"
+        },
+        {
+          "type": "one-to-many",
+          "target_entity": "Comment",
+          "foreign_key": "parent_id",
+          "back_populates": "parent",
+          "description": "Respuestas al comentario"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_comments_post_id",
+          "fields": ["post_id"],
+          "unique": false
+        },
+        {
+          "name": "idx_comments_author_id",
+          "fields": ["author_id"],
+          "unique": false
+        },
+        {
+          "name": "idx_comments_parent_id",
+          "fields": ["parent_id"],
+          "unique": false
+        },
+        {
+          "name": "idx_comments_created_at",
+          "fields": ["created_at"],
+          "unique": false
+        }
+      ],
+      "constraints": [
+        {
+          "name": "fk_comments_author_id",
+          "type": "foreign_key",
+          "condition": "author_id REFERENCES users(id)"
+        },
+        {
+          "name": "fk_comments_post_id",
+          "type": "foreign_key",
+          "condition": "post_id REFERENCES posts(id)"
+        },
+        {
+          "name": "fk_comments_parent_id",
+          "type": "foreign_key",
+          "condition": "parent_id REFERENCES comments(id)"
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": "PostStatus",
+      "values": ["draft", "published", "archived"],
+      "description": "Estados posibles de un post"
+    }
+  ],
+  "seeds": [
+    {
+      "entity": "User",
+      "data": [
+        {
+          "username": "admin",
+          "email": "admin@blog.com",
+          "password_hash": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/8X5Q5K2",
+          "first_name": "Administrador",
+          "last_name": "Sistema",
+          "is_active": true,
+          "is_admin": true
+        },
+        {
+          "username": "juan_perez",
+          "email": "juan@blog.com",
+          "password_hash": "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj4J/8X5Q5K2",
+          "first_name": "Juan",
+          "last_name": "Pérez",
+          "is_active": true,
+          "is_admin": false
+        }
+      ]
+    },
+    {
+      "entity": "Post",
+      "data": [
+        {
+          "title": "Bienvenido al Blog",
+          "slug": "bienvenido-al-blog",
+          "content": "Este es el primer post del blog. Aquí puedes escribir sobre cualquier tema que te interese.",
+          "excerpt": "Primer post del blog explicando su propósito",
+          "status": "published",
+          "author_id": "{{User.admin.id}}",
+          "published_at": "2024-01-01T10:00:00Z"
+        },
+        {
+          "title": "Cómo Escribir un Buen Post",
+          "slug": "como-escribir-un-buen-post",
+          "content": "Escribir un buen post requiere práctica y conocimiento. Aquí te damos algunos consejos útiles.",
+          "excerpt": "Consejos para escribir posts de calidad",
+          "status": "published",
+          "author_id": "{{User.juan_perez.id}}",
+          "published_at": "2024-01-02T14:30:00Z"
+        }
+      ]
+    },
+    {
+      "entity": "Comment",
+      "data": [
+        {
+          "content": "¡Excelente post! Muy útil para comenzar.",
+          "author_id": "{{User.juan_perez.id}}",
+          "post_id": "{{Post.bienvenido-al-blog.id}}",
+          "is_approved": true
+        },
+        {
+          "content": "Gracias por los consejos, los pondré en práctica.",
+          "author_id": "{{User.admin.id}}",
+          "post_id": "{{Post.como-escribir-un-buen-post.id}}",
+          "is_approved": true
+        }
+      ]
+    }
+  ]
+}

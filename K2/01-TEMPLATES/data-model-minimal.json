@@ -1,0 +1,70 @@
+{
+  "project": {
+    "name": "Mi Proyecto",
+    "version": "1.0.0",
+    "description": "Proyecto básico con una entidad simple"
+  },
+  "entities": [
+    {
+      "name": "User",
+      "description": "Usuario básico del sistema",
+      "fields": [
+        {
+          "name": "username",
+          "type": "string",
+          "description": "Nombre de usuario único",
+          "required": true,
+          "unique": true,
+          "max_length": 50,
+          "validation": {
+            "min_length": 3,
+            "max_length": 50,
+            "pattern": "^[a-zA-Z0-9_]+$"
+          }
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "description": "Email del usuario",
+          "required": true,
+          "unique": true,
+          "max_length": 255,
+          "validation": {
+            "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+          }
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "description": "Si el usuario está activo",
+          "required": true,
+          "default": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_email",
+          "fields": ["email"],
+          "unique": true
+        },
+        {
+          "name": "idx_user_username",
+          "fields": ["username"],
+          "unique": true
+        }
+      ],
+      "relationships": []
+    }
+  ],
+  "database": {
+    "type": "postgresql",
+    "version": "15",
+    "encoding": "utf8"
+  },
+  "api": {
+    "version": "v1",
+    "base_path": "/api/v1",
+    "authentication": "jwt",
+    "authorization": "role_based"
+  }
+}

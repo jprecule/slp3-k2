@@ -1,0 +1,166 @@
+{
+  "project": {
+    "name": "Mi Proyecto",
+    "version": "1.0.0",
+    "description": "Proyecto básico con configuración mínima"
+  },
+  "technology_stack": {
+    "backend": {
+      "framework": "FastAPI",
+      "version": "0.104.1",
+      "language": "Python",
+      "version_python": "3.11",
+      "database": "PostgreSQL",
+      "version_database": "15",
+      "orm": "SQLAlchemy",
+      "version_orm": "2.0.23",
+      "migrations": "Alembic",
+      "version_migrations": "1.12.1",
+      "authentication": "JWT",
+      "validation": "Pydantic",
+      "version_validation": "2.5.0"
+    },
+    "frontend": {
+      "framework": "React",
+      "version": "18.2.0",
+      "language": "TypeScript",
+      "version_typescript": "5.2.2",
+      "build_tool": "Vite",
+      "version_build": "5.0.0",
+      "routing": "React Router",
+      "version_routing": "6.18.0",
+      "state_management": "Zustand",
+      "version_state": "4.4.7",
+      "http_client": "Axios",
+      "version_http": "1.6.0",
+      "ui_library": "Tailwind CSS",
+      "version_ui": "3.3.6"
+    },
+    "infrastructure": {
+      "containerization": "Docker",
+      "version_docker": "24.0.0",
+      "orchestration": "Docker Compose",
+      "version_compose": "2.21.0",
+      "reverse_proxy": "Nginx",
+      "version_nginx": "1.25.0",
+      "environment": "Development",
+      "monitoring": "Health Checks"
+    }
+  },
+  "project_structure": {
+    "backend": {
+      "path": "backend/",
+      "main_file": "src/app/main.py",
+      "config_file": "src/app/config.py",
+      "database_file": "src/app/database.py",
+      "entities_path": "src/app/domain/entities/",
+      "schemas_path": "src/app/schemas/",
+      "services_path": "src/app/services/",
+      "api_path": "src/app/api/",
+      "tests_path": "tests/"
+    },
+    "frontend": {
+      "path": "web/",
+      "main_file": "src/main.tsx",
+      "app_file": "src/App.tsx",
+      "components_path": "src/components/",
+      "pages_path": "src/pages/",
+      "services_path": "src/services/",
+      "state_path": "src/state/",
+      "types_path": "src/types/",
+      "tests_path": "src/__tests__/"
+    },
+    "infrastructure": {
+      "docker_compose": "docker-compose.yml",
+      "nginx_config": "ops/nginx.conf",
+      "dockerfile_backend": "backend/Dockerfile",
+      "dockerfile_frontend": "web/Dockerfile",
+      "env_file": ".env"
+    }
+  },
+  "database_config": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "mi_proyecto",
+    "username": "postgres",
+    "password": "password123",
+    "pool_size": 10,
+    "max_overflow": 20,
+    "echo": false,
+    "ssl": false
+  },
+  "api_config": {
+    "base_url": "/api/v1",
+    "host": "0.0.0.0",
+    "port": 8000,
+    "cors_origins": ["http://localhost:3001"],
+    "cors_methods": ["GET", "POST", "PUT", "DELETE"],
+    "cors_headers": ["*"],
+    "jwt_secret": "super-secret-key-change-in-production",
+    "jwt_algorithm": "HS256",
+    "jwt_expire_minutes": 30,
+    "refresh_token_expire_days": 7
+  },
+  "frontend_config": {
+    "base_url": "http://localhost:3001",
+    "api_url": "/api/v1",
+    "port": 3001,
+    "host": "0.0.0.0",
+    "build_path": "dist/",
+    "public_path": "public/",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "secondary_color": "#6B7280",
+      "success_color": "#10B981",
+      "warning_color": "#F59E0B",
+      "error_color": "#EF4444"
+    }
+  },
+  "development_config": {
+    "hot_reload": true,
+    "debug_mode": true,
+    "log_level": "DEBUG",
+    "auto_reload": true,
+    "watch_files": true,
+    "reload_dirs": ["src/"]
+  },
+  "testing_config": {
+    "backend": {
+      "test_database": "test_mi_proyecto",
+      "test_host": "localhost",
+      "test_port": 5432,
+      "test_username": "postgres",
+      "test_password": "password123",
+      "coverage_threshold": 80,
+      "test_timeout": 30
+    },
+    "frontend": {
+      "test_environment": "jsdom",
+      "coverage_threshold": 80,
+      "test_timeout": 10000,
+      "mock_api": true
+    }
+  },
+  "features": {
+    "authentication": true,
+    "authorization": true,
+    "user_management": true,
+    "api_documentation": true,
+    "health_checks": true
+  },
+  "customization": {
+    "branding": {
+      "logo_url": "/logo.png",
+      "favicon_url": "/favicon.ico",
+      "company_name": "Mi Empresa",
+      "company_url": "https://miempresa.com"
+    },
+    "localization": {
+      "default_language": "es",
+      "supported_languages": ["es"],
+      "date_format": "DD/MM/YYYY",
+      "time_format": "HH:mm",
+      "timezone": "America/Santiago"
+    }
+  }
+}

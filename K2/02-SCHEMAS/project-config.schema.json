@@ -1,0 +1,1297 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Project Configuration Schema",
+  "description": "Schema para validar archivos de configuración de proyecto",
+  "type": "object",
+  "required": ["project", "technology_stack", "project_structure"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "version", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Nombre del proyecto"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versión del proyecto en formato semver"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Descripción del proyecto"
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Autor del proyecto"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email del autor"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL del repositorio"
+        },
+        "license": {
+          "type": "string",
+          "enum": ["MIT", "Apache-2.0", "GPL-3.0", "BSD-3-Clause", "ISC"],
+          "description": "Licencia del proyecto"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Fecha de creación"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Fecha de última actualización"
+        }
+      }
+    },
+    "technology_stack": {
+      "type": "object",
+      "required": ["backend", "frontend", "infrastructure"],
+      "properties": {
+        "backend": {
+          "type": "object",
+          "required": ["framework", "version", "language", "version_python", "database", "version_database", "orm", "version_orm", "migrations", "version_migrations", "authentication", "validation", "version_validation"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["FastAPI", "Django", "Flask", "Express"],
+              "description": "Framework del backend"
+            },
+            "version": {
+              "type": "string",
+              "description": "Versión del framework"
+            },
+            "language": {
+              "type": "string",
+              "enum": ["Python", "JavaScript", "TypeScript", "Go", "Rust"],
+              "description": "Lenguaje de programación"
+            },
+            "version_python": {
+              "type": "string",
+              "pattern": "^3\\.\\d+$",
+              "description": "Versión de Python"
+            },
+            "database": {
+              "type": "string",
+              "enum": ["PostgreSQL", "MySQL", "SQLite", "MongoDB"],
+              "description": "Base de datos"
+            },
+            "version_database": {
+              "type": "string",
+              "description": "Versión de la base de datos"
+            },
+            "orm": {
+              "type": "string",
+              "enum": ["SQLAlchemy", "Django ORM", "Prisma", "TypeORM"],
+              "description": "ORM utilizado"
+            },
+            "version_orm": {
+              "type": "string",
+              "description": "Versión del ORM"
+            },
+            "migrations": {
+              "type": "string",
+              "enum": ["Alembic", "Django Migrations", "Prisma Migrate"],
+              "description": "Sistema de migraciones"
+            },
+            "version_migrations": {
+              "type": "string",
+              "description": "Versión del sistema de migraciones"
+            },
+            "authentication": {
+              "type": "string",
+              "enum": ["JWT", "OAuth2", "Session", "Basic"],
+              "description": "Método de autenticación"
+            },
+            "validation": {
+              "type": "string",
+              "enum": ["Pydantic", "Joi", "Zod", "Yup"],
+              "description": "Librería de validación"
+            },
+            "version_validation": {
+              "type": "string",
+              "description": "Versión de la librería de validación"
+            }
+          }
+        },
+        "frontend": {
+          "type": "object",
+          "required": ["framework", "version", "language", "version_typescript", "build_tool", "version_build", "routing", "version_routing", "state_management", "version_state", "http_client", "version_http", "ui_library", "version_ui"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["React", "Vue", "Angular", "Svelte"],
+              "description": "Framework del frontend"
+            },
+            "version": {
+              "type": "string",
+              "description": "Versión del framework"
+            },
+            "language": {
+              "type": "string",
+              "enum": ["TypeScript", "JavaScript"],
+              "description": "Lenguaje de programación"
+            },
+            "version_typescript": {
+              "type": "string",
+              "description": "Versión de TypeScript"
+            },
+            "build_tool": {
+              "type": "string",
+              "enum": ["Vite", "Webpack", "Rollup", "Parcel"],
+              "description": "Herramienta de build"
+            },
+            "version_build": {
+              "type": "string",
+              "description": "Versión de la herramienta de build"
+            },
+            "routing": {
+              "type": "string",
+              "enum": ["React Router", "Vue Router", "Angular Router"],
+              "description": "Librería de routing"
+            },
+            "version_routing": {
+              "type": "string",
+              "description": "Versión de la librería de routing"
+            },
+            "state_management": {
+              "type": "string",
+              "enum": ["Zustand", "Redux", "Vuex", "Pinia"],
+              "description": "Gestión de estado"
+            },
+            "version_state": {
+              "type": "string",
+              "description": "Versión de la gestión de estado"
+            },
+            "http_client": {
+              "type": "string",
+              "enum": ["Axios", "Fetch", "Ky"],
+              "description": "Cliente HTTP"
+            },
+            "version_http": {
+              "type": "string",
+              "description": "Versión del cliente HTTP"
+            },
+            "ui_library": {
+              "type": "string",
+              "enum": ["Tailwind CSS", "Material-UI", "Ant Design", "Chakra UI"],
+              "description": "Librería de UI"
+            },
+            "version_ui": {
+              "type": "string",
+              "description": "Versión de la librería de UI"
+            },
+            "icons": {
+              "type": "string",
+              "enum": ["Lucide React", "React Icons", "Heroicons"],
+              "description": "Librería de iconos"
+            },
+            "version_icons": {
+              "type": "string",
+              "description": "Versión de la librería de iconos"
+            },
+            "notifications": {
+              "type": "string",
+              "enum": ["React Hot Toast", "React Toastify", "Sonner"],
+              "description": "Librería de notificaciones"
+            },
+            "version_notifications": {
+              "type": "string",
+              "description": "Versión de la librería de notificaciones"
+            }
+          }
+        },
+        "infrastructure": {
+          "type": "object",
+          "required": ["containerization", "version_docker", "orchestration", "version_compose", "reverse_proxy", "version_nginx", "environment", "monitoring"],
+          "properties": {
+            "containerization": {
+              "type": "string",
+              "enum": ["Docker", "Podman"],
+              "description": "Tecnología de contenedores"
+            },
+            "version_docker": {
+              "type": "string",
+              "description": "Versión de Docker"
+            },
+            "orchestration": {
+              "type": "string",
+              "enum": ["Docker Compose", "Kubernetes"],
+              "description": "Orquestación de contenedores"
+            },
+            "version_compose": {
+              "type": "string",
+              "description": "Versión de Docker Compose"
+            },
+            "reverse_proxy": {
+              "type": "string",
+              "enum": ["Nginx", "Traefik", "Caddy"],
+              "description": "Proxy reverso"
+            },
+            "version_nginx": {
+              "type": "string",
+              "description": "Versión de Nginx"
+            },
+            "environment": {
+              "type": "string",
+              "enum": ["Development", "Production", "Development/Production"],
+              "description": "Entorno de ejecución"
+            },
+            "monitoring": {
+              "type": "string",
+              "enum": ["Health Checks", "Prometheus", "Grafana"],
+              "description": "Sistema de monitoreo"
+            },
+            "logging": {
+              "type": "string",
+              "enum": ["Structured Logging", "ELK Stack", "Fluentd"],
+              "description": "Sistema de logging"
+            }
+          }
+        },
+        "development": {
+          "type": "object",
+          "properties": {
+            "testing": {
+              "type": "string",
+              "enum": ["Pytest", "Jest", "Vitest"],
+              "description": "Framework de testing"
+            },
+            "version_testing": {
+              "type": "string",
+              "description": "Versión del framework de testing"
+            },
+            "linting_backend": {
+              "type": "string",
+              "enum": ["Flake8", "Pylint", "Black"],
+              "description": "Linter del backend"
+            },
+            "version_linting_backend": {
+              "type": "string",
+              "description": "Versión del linter del backend"
+            },
+            "linting_frontend": {
+              "type": "string",
+              "enum": ["ESLint", "Prettier"],
+              "description": "Linter del frontend"
+            },
+            "version_linting_frontend": {
+              "type": "string",
+              "description": "Versión del linter del frontend"
+            },
+            "type_checking": {
+              "type": "string",
+              "enum": ["MyPy", "TypeScript"],
+              "description": "Verificación de tipos"
+            },
+            "version_type_checking": {
+              "type": "string",
+              "description": "Versión del verificador de tipos"
+            },
+            "formatting": {
+              "type": "string",
+              "enum": ["Black", "Prettier"],
+              "description": "Formateador de código"
+            },
+            "version_formatting": {
+              "type": "string",
+              "description": "Versión del formateador"
+            },
+            "pre_commit": {
+              "type": "string",
+              "enum": ["Pre-commit", "Husky"],
+              "description": "Hooks de pre-commit"
+            },
+            "version_pre_commit": {
+              "type": "string",
+              "description": "Versión de los hooks de pre-commit"
+            }
+          }
+        }
+      }
+    },
+    "project_structure": {
+      "type": "object",
+      "required": ["backend", "frontend", "infrastructure"],
+      "properties": {
+        "backend": {
+          "type": "object",
+          "required": ["path", "main_file", "config_file", "database_file", "entities_path", "schemas_path", "services_path", "api_path", "tests_path"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta del backend"
+            },
+            "main_file": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.py$",
+              "description": "Archivo principal"
+            },
+            "config_file": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.py$",
+              "description": "Archivo de configuración"
+            },
+            "database_file": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.py$",
+              "description": "Archivo de base de datos"
+            },
+            "entities_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de entidades"
+            },
+            "schemas_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de schemas"
+            },
+            "services_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de servicios"
+            },
+            "api_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de API"
+            },
+            "middleware_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de middleware"
+            },
+            "tests_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de tests"
+            }
+          }
+        },
+        "frontend": {
+          "type": "object",
+          "required": ["path", "main_file", "app_file", "components_path", "pages_path", "services_path", "state_path", "types_path", "tests_path"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta del frontend"
+            },
+            "main_file": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.(tsx?|jsx?)$",
+              "description": "Archivo principal"
+            },
+            "app_file": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.(tsx?|jsx?)$",
+              "description": "Archivo de aplicación"
+            },
+            "components_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de componentes"
+            },
+            "pages_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de páginas"
+            },
+            "services_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de servicios"
+            },
+            "state_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de estado"
+            },
+            "hooks_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de hooks"
+            },
+            "types_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de tipos"
+            },
+            "utils_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de utilidades"
+            },
+            "tests_path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de tests"
+            }
+          }
+        },
+        "infrastructure": {
+          "type": "object",
+          "required": ["docker_compose", "nginx_config", "dockerfile_backend", "dockerfile_frontend", "env_file"],
+          "properties": {
+            "docker_compose": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.(yml|yaml)$",
+              "description": "Archivo de Docker Compose"
+            },
+            "nginx_config": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.conf$",
+              "description": "Configuración de Nginx"
+            },
+            "dockerfile_backend": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+/Dockerfile$",
+              "description": "Dockerfile del backend"
+            },
+            "dockerfile_frontend": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+/Dockerfile$",
+              "description": "Dockerfile del frontend"
+            },
+            "env_file": {
+              "type": "string",
+              "pattern": "^\\.env$",
+              "description": "Archivo de variables de entorno"
+            },
+            "env_example": {
+              "type": "string",
+              "pattern": "^\\.env\\.example$",
+              "description": "Archivo de ejemplo de variables de entorno"
+            }
+          }
+        },
+        "documentation": {
+          "type": "object",
+          "properties": {
+            "readme": {
+              "type": "string",
+              "pattern": "^README\\.md$",
+              "description": "Archivo README"
+            },
+            "api_docs": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de documentación de API"
+            },
+            "user_docs": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de documentación de usuario"
+            },
+            "dev_docs": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de documentación de desarrollo"
+            },
+            "deployment_docs": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de documentación de despliegue"
+            }
+          }
+        }
+      }
+    },
+    "database_config": {
+      "type": "object",
+      "required": ["host", "port", "database", "username", "password"],
+      "properties": {
+        "host": {
+          "type": "string",
+          "description": "Host de la base de datos"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Puerto de la base de datos"
+        },
+        "database": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_]+$",
+          "description": "Nombre de la base de datos"
+        },
+        "username": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_]+$",
+          "description": "Usuario de la base de datos"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "description": "Contraseña de la base de datos"
+        },
+        "pool_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Tamaño del pool de conexiones"
+        },
+        "max_overflow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Máximo overflow del pool"
+        },
+        "echo": {
+          "type": "boolean",
+          "description": "Echo de consultas SQL"
+        },
+        "ssl": {
+          "type": "boolean",
+          "description": "Usar SSL"
+        }
+      }
+    },
+    "api_config": {
+      "type": "object",
+      "required": ["base_url", "host", "port", "cors_origins", "cors_methods", "cors_headers", "jwt_secret", "jwt_algorithm", "jwt_expire_minutes", "refresh_token_expire_days"],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "pattern": "^/api/v\\d+$",
+          "description": "URL base de la API"
+        },
+        "host": {
+          "type": "string",
+          "description": "Host de la API"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Puerto de la API"
+        },
+        "cors_origins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Orígenes permitidos para CORS"
+        },
+        "cors_methods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+          },
+          "description": "Métodos HTTP permitidos para CORS"
+        },
+        "cors_headers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Headers permitidos para CORS"
+        },
+        "jwt_secret": {
+          "type": "string",
+          "minLength": 32,
+          "description": "Secreto para JWT"
+        },
+        "jwt_algorithm": {
+          "type": "string",
+          "enum": ["HS256", "HS384", "HS512", "RS256", "RS384", "RS512"],
+          "description": "Algoritmo para JWT"
+        },
+        "jwt_expire_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Tiempo de expiración del JWT en minutos"
+        },
+        "refresh_token_expire_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Tiempo de expiración del refresh token en días"
+        }
+      }
+    },
+    "frontend_config": {
+      "type": "object",
+      "required": ["base_url", "api_url", "port", "host", "build_path", "public_path"],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL base del frontend"
+        },
+        "api_url": {
+          "type": "string",
+          "pattern": "^/api/v\\d+$",
+          "description": "URL de la API"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Puerto del frontend"
+        },
+        "host": {
+          "type": "string",
+          "description": "Host del frontend"
+        },
+        "build_path": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+          "description": "Ruta de build"
+        },
+        "public_path": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+          "description": "Ruta pública"
+        },
+        "assets_path": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$",
+          "description": "Ruta de assets"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "primary_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color primario"
+            },
+            "secondary_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color secundario"
+            },
+            "success_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color de éxito"
+            },
+            "warning_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color de advertencia"
+            },
+            "error_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color de error"
+            },
+            "info_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "Color de información"
+            }
+          }
+        }
+      }
+    },
+    "development_config": {
+      "type": "object",
+      "properties": {
+        "hot_reload": {
+          "type": "boolean",
+          "description": "Hot reload habilitado"
+        },
+        "debug_mode": {
+          "type": "boolean",
+          "description": "Modo debug habilitado"
+        },
+        "log_level": {
+          "type": "string",
+          "enum": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+          "description": "Nivel de logging"
+        },
+        "auto_reload": {
+          "type": "boolean",
+          "description": "Auto reload habilitado"
+        },
+        "watch_files": {
+          "type": "boolean",
+          "description": "Watch de archivos habilitado"
+        },
+        "reload_dirs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$"
+          },
+          "description": "Directorios para reload"
+        },
+        "exclude_dirs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_/-]+\\.?/?$"
+          },
+          "description": "Directorios excluidos"
+        }
+      }
+    },
+    "production_config": {
+      "type": "object",
+      "properties": {
+        "hot_reload": {
+          "type": "boolean",
+          "description": "Hot reload habilitado"
+        },
+        "debug_mode": {
+          "type": "boolean",
+          "description": "Modo debug habilitado"
+        },
+        "log_level": {
+          "type": "string",
+          "enum": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+          "description": "Nivel de logging"
+        },
+        "auto_reload": {
+          "type": "boolean",
+          "description": "Auto reload habilitado"
+        },
+        "watch_files": {
+          "type": "boolean",
+          "description": "Watch de archivos habilitado"
+        },
+        "gzip_compression": {
+          "type": "boolean",
+          "description": "Compresión gzip habilitada"
+        },
+        "static_files": {
+          "type": "boolean",
+          "description": "Archivos estáticos habilitados"
+        },
+        "caching": {
+          "type": "boolean",
+          "description": "Caching habilitado"
+        },
+        "rate_limiting": {
+          "type": "boolean",
+          "description": "Rate limiting habilitado"
+        }
+      }
+    },
+    "testing_config": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "type": "object",
+          "properties": {
+            "test_database": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]+$",
+              "description": "Base de datos de testing"
+            },
+            "test_host": {
+              "type": "string",
+              "description": "Host de testing"
+            },
+            "test_port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Puerto de testing"
+            },
+            "test_username": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]+$",
+              "description": "Usuario de testing"
+            },
+            "test_password": {
+              "type": "string",
+              "minLength": 8,
+              "description": "Contraseña de testing"
+            },
+            "coverage_threshold": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Umbral de cobertura"
+            },
+            "test_timeout": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300,
+              "description": "Timeout de tests en segundos"
+            }
+          }
+        },
+        "frontend": {
+          "type": "object",
+          "properties": {
+            "test_environment": {
+              "type": "string",
+              "enum": ["jsdom", "node"],
+              "description": "Entorno de testing"
+            },
+            "coverage_threshold": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Umbral de cobertura"
+            },
+            "test_timeout": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 60000,
+              "description": "Timeout de tests en milisegundos"
+            },
+            "mock_api": {
+              "type": "boolean",
+              "description": "Mock de API habilitado"
+            },
+            "mock_auth": {
+              "type": "boolean",
+              "description": "Mock de autenticación habilitado"
+            }
+          }
+        }
+      }
+    },
+    "deployment_config": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": ["development", "staging", "production"],
+          "description": "Entorno de despliegue"
+        },
+        "domain": {
+          "type": "string",
+          "format": "hostname",
+          "description": "Dominio del proyecto"
+        },
+        "ssl": {
+          "type": "boolean",
+          "description": "SSL habilitado"
+        },
+        "ssl_cert": {
+          "type": "string",
+          "pattern": "^/[a-zA-Z0-9_/-]+\\.(crt|pem)$",
+          "description": "Certificado SSL"
+        },
+        "ssl_key": {
+          "type": "string",
+          "pattern": "^/[a-zA-Z0-9_/-]+\\.(key|pem)$",
+          "description": "Clave SSL"
+        },
+        "backup_enabled": {
+          "type": "boolean",
+          "description": "Backup habilitado"
+        },
+        "backup_schedule": {
+          "type": "string",
+          "pattern": "^\\d+\\s+\\d+\\s+\\*\\s+\\*\\s+\\*$",
+          "description": "Programación de backup (cron)"
+        },
+        "monitoring_enabled": {
+          "type": "boolean",
+          "description": "Monitoreo habilitado"
+        },
+        "health_check_interval": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 3600,
+          "description": "Intervalo de health check en segundos"
+        },
+        "log_retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "description": "Días de retención de logs"
+        }
+      }
+    },
+    "security_config": {
+      "type": "object",
+      "properties": {
+        "password_min_length": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 50,
+          "description": "Longitud mínima de contraseña"
+        },
+        "password_require_uppercase": {
+          "type": "boolean",
+          "description": "Requerir mayúsculas en contraseña"
+        },
+        "password_require_lowercase": {
+          "type": "boolean",
+          "description": "Requerir minúsculas en contraseña"
+        },
+        "password_require_numbers": {
+          "type": "boolean",
+          "description": "Requerir números en contraseña"
+        },
+        "password_require_symbols": {
+          "type": "boolean",
+          "description": "Requerir símbolos en contraseña"
+        },
+        "session_timeout_minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440,
+          "description": "Timeout de sesión en minutos"
+        },
+        "max_login_attempts": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 10,
+          "description": "Máximo intentos de login"
+        },
+        "lockout_duration_minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440,
+          "description": "Duración de bloqueo en minutos"
+        },
+        "rate_limit_requests_per_minute": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000,
+          "description": "Límite de requests por minuto"
+        },
+        "rate_limit_burst": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "Burst de rate limiting"
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "authentication": {
+          "type": "boolean",
+          "description": "Autenticación habilitada"
+        },
+        "authorization": {
+          "type": "boolean",
+          "description": "Autorización habilitada"
+        },
+        "user_management": {
+          "type": "boolean",
+          "description": "Gestión de usuarios habilitada"
+        },
+        "role_management": {
+          "type": "boolean",
+          "description": "Gestión de roles habilitada"
+        },
+        "company_management": {
+          "type": "boolean",
+          "description": "Gestión de empresas habilitada"
+        },
+        "audit_logging": {
+          "type": "boolean",
+          "description": "Audit logging habilitado"
+        },
+        "email_notifications": {
+          "type": "boolean",
+          "description": "Notificaciones por email habilitadas"
+        },
+        "file_upload": {
+          "type": "boolean",
+          "description": "Subida de archivos habilitada"
+        },
+        "export_data": {
+          "type": "boolean",
+          "description": "Exportación de datos habilitada"
+        },
+        "import_data": {
+          "type": "boolean",
+          "description": "Importación de datos habilitada"
+        },
+        "api_documentation": {
+          "type": "boolean",
+          "description": "Documentación de API habilitada"
+        },
+        "health_checks": {
+          "type": "boolean",
+          "description": "Health checks habilitados"
+        },
+        "metrics": {
+          "type": "boolean",
+          "description": "Métricas habilitadas"
+        },
+        "caching": {
+          "type": "boolean",
+          "description": "Caching habilitado"
+        }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "properties": {
+        "email_service": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Servicio de email habilitado"
+            },
+            "provider": {
+              "type": "string",
+              "enum": ["smtp", "sendgrid", "mailgun", "ses"],
+              "description": "Proveedor de email"
+            },
+            "host": {
+              "type": "string",
+              "description": "Host del servicio de email"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Puerto del servicio de email"
+            },
+            "username": {
+              "type": "string",
+              "description": "Usuario del servicio de email"
+            },
+            "password": {
+              "type": "string",
+              "description": "Contraseña del servicio de email"
+            }
+          }
+        },
+        "storage_service": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Servicio de almacenamiento habilitado"
+            },
+            "provider": {
+              "type": "string",
+              "enum": ["local", "s3", "gcs", "azure"],
+              "description": "Proveedor de almacenamiento"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ruta de almacenamiento"
+            }
+          }
+        },
+        "monitoring_service": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Servicio de monitoreo habilitado"
+            },
+            "provider": {
+              "type": "string",
+              "enum": ["prometheus", "grafana", "datadog", "newrelic"],
+              "description": "Proveedor de monitoreo"
+            },
+            "endpoint": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint del servicio de monitoreo"
+            }
+          }
+        }
+      }
+    },
+    "customization": {
+      "type": "object",
+      "properties": {
+        "branding": {
+          "type": "object",
+          "properties": {
+            "logo_url": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9_/-]+\\.(png|jpg|jpeg|svg|ico)$",
+              "description": "URL del logo"
+            },
+            "favicon_url": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9_/-]+\\.(ico|png)$",
+              "description": "URL del favicon"
+            },
+            "company_name": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Nombre de la empresa"
+            },
+            "company_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "URL de la empresa"
+            },
+            "support_email": {
+              "type": "string",
+              "format": "email",
+              "description": "Email de soporte"
+            }
+          }
+        },
+        "localization": {
+          "type": "object",
+          "properties": {
+            "default_language": {
+              "type": "string",
+              "pattern": "^[a-z]{2}$",
+              "description": "Idioma por defecto"
+            },
+            "supported_languages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z]{2}$"
+              },
+              "description": "Idiomas soportados"
+            },
+            "date_format": {
+              "type": "string",
+              "enum": ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"],
+              "description": "Formato de fecha"
+            },
+            "time_format": {
+              "type": "string",
+              "enum": ["HH:mm", "hh:mm A"],
+              "description": "Formato de hora"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "Moneda"
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Zona horaria"
+            }
+          }
+        },
+        "ui_customization": {
+          "type": "object",
+          "properties": {
+            "sidebar_collapsed": {
+              "type": "boolean",
+              "description": "Sidebar colapsado por defecto"
+            },
+            "theme_mode": {
+              "type": "string",
+              "enum": ["light", "dark", "auto"],
+              "description": "Modo de tema"
+            },
+            "primary_navigation": {
+              "type": "string",
+              "enum": ["sidebar", "top", "bottom"],
+              "description": "Navegación primaria"
+            },
+            "show_breadcrumbs": {
+              "type": "boolean",
+              "description": "Mostrar breadcrumbs"
+            },
+            "show_search": {
+              "type": "boolean",
+              "description": "Mostrar búsqueda"
+            },
+            "show_notifications": {
+              "type": "boolean",
+              "description": "Mostrar notificaciones"
+            }
+          }
+        }
+      }
+    },
+    "maintenance": {
+      "type": "object",
+      "properties": {
+        "backup": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Backup habilitado"
+            },
+            "schedule": {
+              "type": "string",
+              "pattern": "^\\d+\\s+\\d+\\s+\\*\\s+\\*\\s+\\*$",
+              "description": "Programación de backup (cron)"
+            },
+            "retention_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "description": "Días de retención de backup"
+            },
+            "location": {
+              "type": "string",
+              "pattern": "^/[a-zA-Z0-9_/-]+\\.?/?$",
+              "description": "Ubicación de backup"
+            }
+          }
+        },
+        "updates": {
+          "type": "object",
+          "properties": {
+            "auto_update": {
+              "type": "boolean",
+              "description": "Actualización automática habilitada"
+            },
+            "update_schedule": {
+              "type": "string",
+              "pattern": "^\\d+\\s+\\d+\\s+\\*\\s+\\*\\s+\\d+$",
+              "description": "Programación de actualizaciones (cron)"
+            },
+            "maintenance_window": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}-\\d{2}:\\d{2}$",
+              "description": "Ventana de mantenimiento"
+            }
+          }
+        },
+        "monitoring": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Monitoreo habilitado"
+            },
+            "check_interval": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600,
+              "description": "Intervalo de verificación en segundos"
+            },
+            "alert_email": {
+              "type": "string",
+              "format": "email",
+              "description": "Email de alertas"
+            },
+            "alert_threshold": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 100,
+              "description": "Umbral de alertas"
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

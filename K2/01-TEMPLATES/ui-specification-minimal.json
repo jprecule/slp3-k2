@@ -1,0 +1,285 @@
+{
+  "project": {
+    "name": "Mi Proyecto",
+    "description": "Proyecto básico con UI mínima",
+    "theme": {
+      "primary_color": "#3B82F6",
+      "secondary_color": "#6B7280",
+      "success_color": "#10B981",
+      "warning_color": "#F59E0B",
+      "error_color": "#EF4444",
+      "background_color": "#FFFFFF",
+      "text_color": "#111827",
+      "border_color": "#E5E7EB"
+    },
+    "routes": [
+      {
+        "path": "/",
+        "component": "HomePage",
+        "title": "Inicio",
+        "description": "Página principal",
+        "requires_auth": false,
+        "roles": []
+      },
+      {
+        "path": "/login",
+        "component": "LoginPage",
+        "title": "Iniciar Sesión",
+        "description": "Página de login",
+        "requires_auth": false,
+        "roles": []
+      }
+    ]
+  },
+  "pages": [
+    {
+      "name": "HomePage",
+      "route": "/",
+      "title": "Inicio",
+      "description": "Página principal",
+      "entity": "",
+      "type": "dashboard",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "card",
+          "entity_fields": [],
+          "actions": [],
+          "validations": [],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "LoginPage",
+      "route": "/login",
+      "title": "Iniciar Sesión",
+      "description": "Página de login",
+      "entity": "User",
+      "type": "form",
+      "requires_auth": false,
+      "roles": [],
+      "components": [
+        {
+          "type": "form",
+          "entity_fields": ["email", "password"],
+          "actions": [
+            {
+              "name": "submit",
+              "type": "custom",
+              "endpoint": "/api/v1/auth/login",
+              "method": "POST",
+              "requires_confirmation": false,
+              "roles": []
+            }
+          ],
+          "validations": [
+            {
+              "field": "email",
+              "type": "required",
+              "value": "",
+              "message": "El email es requerido"
+            },
+            {
+              "field": "email",
+              "type": "email",
+              "value": "",
+              "message": "El email debe tener un formato válido"
+            },
+            {
+              "field": "password",
+              "type": "required",
+              "value": "",
+              "message": "La contraseña es requerida"
+            }
+          ],
+          "filters": [],
+          "pagination": {
+            "enabled": false,
+            "page_size": 0,
+            "show_total": false
+          }
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "type": "button",
+      "props": [
+        {
+          "name": "variant",
+          "type": "string",
+          "required": false,
+          "default": "primary",
+          "description": "Estilo del botón"
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "default": "medium",
+          "description": "Tamaño del botón"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Si el botón está deshabilitado"
+        }
+      ],
+      "events": [
+        {
+          "name": "onClick",
+          "description": "Se ejecuta cuando se hace clic en el botón",
+          "payload": {}
+        }
+      ],
+      "validation": []
+    },
+    {
+      "name": "Input",
+      "type": "input",
+      "props": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": false,
+          "default": "text",
+          "description": "Tipo de input"
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Texto placeholder"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Si el campo es requerido"
+        }
+      ],
+      "events": [
+        {
+          "name": "onChange",
+          "description": "Se ejecuta cuando cambia el valor",
+          "payload": {"value": "string"}
+        }
+      ],
+      "validation": [
+        {
+          "type": "required",
+          "value": "",
+          "message": "Este campo es requerido"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "LoginForm",
+      "entity": "User",
+      "type": "custom",
+      "fields": [
+        {
+          "name": "email",
+          "type": "email",
+          "label": "Email",
+          "placeholder": "Ingresa tu email",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "",
+              "message": "El email es requerido"
+            },
+            {
+              "type": "email",
+              "value": "",
+              "message": "El email debe tener un formato válido"
+            }
+          ],
+          "options": []
+        },
+        {
+          "name": "password",
+          "type": "password",
+          "label": "Contraseña",
+          "placeholder": "Ingresa tu contraseña",
+          "required": true,
+          "default": null,
+          "validation": [
+            {
+              "type": "required",
+              "value": "",
+              "message": "La contraseña es requerida"
+            }
+          ],
+          "options": []
+        }
+      ],
+      "actions": [
+        {
+          "name": "submit",
+          "type": "submit",
+          "endpoint": "/api/v1/auth/login",
+          "method": "POST",
+          "success_message": "Login exitoso",
+          "error_message": "Error en el login"
+        }
+      ]
+    }
+  ],
+  "navigation": {
+    "main_menu": [
+      {
+        "label": "Inicio",
+        "icon": "home",
+        "route": "/",
+        "roles": [],
+        "children": []
+      }
+    ],
+    "user_menu": [
+      {
+        "label": "Cerrar Sesión",
+        "icon": "logout",
+        "action": "logout",
+        "target": "",
+        "roles": []
+      }
+    ]
+  },
+  "layout": {
+    "header": {
+      "show_logo": true,
+      "logo_url": "/logo.png",
+      "show_navigation": true,
+      "show_user_menu": true
+    },
+    "sidebar": {
+      "collapsible": true,
+      "default_collapsed": false,
+      "show_navigation": true
+    },
+    "footer": {
+      "show_copyright": true,
+      "copyright_text": "© 2024 Mi Proyecto. Todos los derechos reservados.",
+      "show_links": false,
+      "links": []
+    }
+  }
+}
