@@ -2,7 +2,7 @@ import { AuditLog } from '../types/auditlog';
 import { apiClient } from './apiClient';
 
 export class AuditLogService {
-  private static baseUrl = '/audit_logs';
+  private static baseUrl = '/api/v1/audit-logs';
 
   static async getAll(params?: { skip?: number; limit?: number }): Promise<AuditLog[]> {
     const response = await apiClient.get<AuditLog[]>(this.baseUrl, { params });

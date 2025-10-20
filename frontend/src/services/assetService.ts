@@ -2,7 +2,7 @@ import { Asset } from '../types/asset';
 import { apiClient } from './apiClient';
 
 export class AssetService {
-  private static baseUrl = '/assets';
+  private static baseUrl = '/api/v1/assets';
 
   static async getAll(params?: { skip?: number; limit?: number }): Promise<Asset[]> {
     const response = await apiClient.get<Asset[]>(this.baseUrl, { params });
