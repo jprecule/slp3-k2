@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: slp3k2-postgres-prod
+    environment:
+      POSTGRES_DB: slp3_k2_prod
+      POSTGRES_USER: slp3_user_prod
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - slp3k2_postgres_data_prod:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - slp3k2-network-prod
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slp3_user_prod -d slp3_k2_prod"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: slp3k2-backend-prod
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://slp3_user_prod:${POSTGRES_PASSWORD}@postgres:5432/slp3_k2_prod
+      - SECRET_KEY=${SECRET_KEY}
+      - ENVIRONMENT=production
+      - CORS_ORIGINS=https://slp3-k2.mejordigital.cl,https://www.slp3-k2.mejordigital.cl
+      - STORAGE_PATH=/app/storage
+      - MAX_FILE_SIZE=10485760
+      - COMPANY_QUOTA=2147483648
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - SENDGRID_DEFAULT_FROM_EMAIL=${SENDGRID_DEFAULT_FROM_EMAIL}
+      - SENDGRID_DEFAULT_FROM_NAME=${SENDGRID_DEFAULT_FROM_NAME}
+      - SENDGRID_WEBHOOK_VERIFICATION_KEY=${SENDGRID_WEBHOOK_VERIFICATION_KEY}
+      - SENDGRID_ENABLED=${SENDGRID_ENABLED}
+      - BREVO_API_KEY=${BREVO_API_KEY}
+      - BREVO_DEFAULT_FROM_EMAIL=${BREVO_DEFAULT_FROM_EMAIL}
+      - BREVO_DEFAULT_FROM_NAME=${BREVO_DEFAULT_FROM_NAME}
+      - BREVO_WEBHOOK_VERIFICATION_KEY=${BREVO_WEBHOOK_VERIFICATION_KEY}
+      - BREVO_ENABLED=${BREVO_ENABLED}
+      - EMAIL_PROVIDER_ACTIVE=${EMAIL_PROVIDER_ACTIVE}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - slp3k2-network-prod
+    restart: unless-stopped
+    volumes:
+      - slp3k2_storage_prod:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    container_name: slp3k2-frontend-prod
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=https://slp3-k2.mejordigital.cl/api
+      - VITE_APP_NAME=Sistema LP3 v.K2-0.1
+    depends_on:
+      - backend
+    networks:
+      - slp3k2-network-prod
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: slp3k2-nginx-prod
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+      - ./nginx/logs:/var/log/nginx
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - slp3k2-network-prod
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: slp3k2-redis-prod
+    ports:
+      - "6379:6379"
+    networks:
+      - slp3k2-network-prod
+    restart: unless-stopped
+    volumes:
+      - slp3k2_redis_data_prod:/data
+
+volumes:
+  slp3k2_postgres_data_prod:
+  slp3k2_storage_prod:
+  slp3k2_redis_data_prod:
+
+networks:
+  slp3k2-network-prod:
+    driver: bridge
